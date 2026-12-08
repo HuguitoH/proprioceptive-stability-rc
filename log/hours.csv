@@ -22,3 +22,13 @@ date,task_id,hours,note
 2026-11-16,2.5,3.5,Transmitter settings and Hall bracket fix and receiver probe with signal characterisation and pilot timeout.
 2026-11-16,2.5,1.0,Compile database script and project moved to the WSL filesystem.
 2026-11-17,2.1,0.5,Measuring tape and ruler and protractor bought for steering and roll-out tests.
+2026-12-03,2.2,3.5,Deck layout from component sizes and paper template and foam board marked from the real mounting holes.
+2026-12-03,1.2,1.0,Supervisor feedback actions and minimum viable evaluation and wiring approach without crimped connectors.
+2026-12-03,2.3,0.5,Power path with inline fuse and switch and battery voltage divider planned.
+2026-12-04,2.2,2.0,Deck outline drawn on foam board from the real mounting holes.
+2026-12-05,2.2,3.5,Deck cut and checked against wheels and suspension and central support and component layout and SD card frame.
+2026-12-05,2.3,0.5,Battery voltage tap and fuse position and perfboard rails and pin plan drafted.
+2026-12-06,2.2,2.75,Battery tied down and perfboard and buck on standoffs and SD frame and receiver fixed and cable holes planned.
+2026-12-06,2.3,1.25,Power path with 3 A fuse and switch placement and wire splice test and colour code and ESP32 pin map and perfboard rail layout.
+2026-12-07,2.4,1.0,Holes A and B and switch hole in the deck with cable pass check.
+2026-12-08,2.3,6.0,Power path soldered (Tamiya and fuse and switch and buck) with continuity checks and first power-up.
