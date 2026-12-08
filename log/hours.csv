@@ -22,6 +22,9 @@ date,task_id,hours,note
 2026-11-16,2.5,3.5,Transmitter settings and Hall bracket fix and receiver probe with signal characterisation and pilot timeout.
 2026-11-16,2.5,1.0,Compile database script and project moved to the WSL filesystem.
 2026-11-17,2.1,0.5,Measuring tape and ruler and protractor bought for steering and roll-out tests.
+2026-11-25,1.2,3.0,Replan from a progress snapshot (status file and capacity overrides) and supervisor meeting prep.
+2026-11-25,2.1,0.5,BOM tools and tool READMEs merged.
+2026-11-25,1.3,0.5,ISO access answer recorded and task redefined.
 2026-12-03,2.2,3.5,Deck layout from component sizes and paper template and foam board marked from the real mounting holes.
 2026-12-03,1.2,1.0,Supervisor feedback actions and minimum viable evaluation and wiring approach without crimped connectors.
 2026-12-03,2.3,0.5,Power path with inline fuse and switch and battery voltage divider planned.
