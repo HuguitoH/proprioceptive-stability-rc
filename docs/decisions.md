@@ -1,0 +1,98 @@
+# Decisions
+
+Each entry records a decision that someone would ask "why?" about, or that would be costly to undo.
+Entries are never rewritten. If a decision changes, a new entry supersedes the old one and the old one is marked "Superseded by Dn".
+
+Area: hardware, firmware, process.
+
+---
+
+## D1 · Battery placement (2026-11-04) · hardware
+**Context.** The car carries two NiMH packs: the Zeee 7.2 V 5000 mAh (423 g) and a 7.2 V 4.2 Ah pack (300 g). Their placement moves the centre of mass.
+**Decision.** The Zeee powers traction from the chassis tray on the left. The 4.2 Ah pack powers the electronics from the upper deck on the right, so the two packs balance each other.
+**Consequences.** The upper pack raises the centre of mass. Balance is checked on a ruler along the centreline once the deck is built.
+
+## D2 · Raspberry Pi and distance sensor out of scope (2026-11-13) · hardware
+**Context.** S1 and S2 were planned with a Raspberry Pi 5, and a VL53L1X distance sensor was considered as a safety aid.
+**Decision.** S1 runs on logged data on the laptop and S2 runs on the ESP32, so the Pi is not needed. The VL53L1X is exteroceptive and conflicts with "without LiDAR", so it is not used.
+**Consequences.** Recorded in Appendix C, agreed with the supervisor by email on 27 Nov 2026.
+
+## D3 · One buck regulator, LM2596S (2026-11-14) · hardware
+**Context.** Traction is fed by the ESC and its BEC. The electronics need a separate stable 5 V. Candidates were the LM2596S and the XL4016.
+**Decision.** One LM2596S with display, set to 5.0 V. It passed the brownout test with zero resets in 790 s under WiFi load (#7). The XL4016 is kept as a spare.
+**Consequences.** Both sides share ground. The BEC 5 V never joins the buck 5 V.
+
+## D4 · Tests run without the body shell (2026-11-14) · hardware
+**Context.** The upper deck and its cables do not fit under the original body.
+**Decision.** All tests run without the body shell.
+**Consequences.** Mass and aerodynamics differ from the stock car. Stated in the methods chapter.
+
+## D5 · Transmitter settings fixed (2026-11-16) · hardware
+**Context.** Trims, reversing and dual rate on the CCX transmitter change the pulses the car receives.
+**Decision.** ST and TH normal, trims at zero, steering dual rate at maximum (6), switches taped.
+**Consequences.** The receiver characterisation (#9) stays valid as long as the tape stays.
+
+## D6 · Dead man's switch on the throttle trigger (2026-11-16) · hardware, firmware
+**Context.** The plan put the dead man's switch on channel 3, but the transmitter has only two usable channels.
+**Decision.** The controller may act only while the throttle trigger is held.
+**Consequences.** Task 2.7 updated in the plan.
+
+## D7 · Link-loss stop by a 40 ms timeout (2026-11-16) · firmware
+**Context.** When the link drops, the receiver stops sending pulses instead of sending a fail-safe value. Frames arrive every 16 ms. Zero frames were lost out of about 36,900 in ten minutes at 5 m (#9).
+**Decision.** A pulse older than 40 ms means the link is lost and the throttle goes to neutral. This tolerates one lost frame.
+**Consequences.** A false stop is safe. Driving on without a pilot is not.
+
+## D8 · ESP32 between the receiver and the servo and ESC (2026-11-16) · hardware, firmware
+**Context.** The controller has to change what the servo and ESC receive.
+**Decision.** The receiver feeds the ESP32 (CH1 and CH2), and the ESP32 drives the servo and the ESC.
+**Consequences.** A hung ESP32 would keep its last PWM pulse, so a watchdog is part of task 2.7.
+
+## D9 · ISO procedures from secondary sources (2026-11-25) · process
+**Context.** ISO 7401 and ISO 3888-2 are not available through the university.
+**Decision.** Procedures are scaled from FMVSS 126 and from peer-reviewed sources that reproduce the standards, cited as secondary sources. The protocol is described as adapted from the standards, not compliant with them.
+**Consequences.** Limitation recorded in the methodology. Agreed by the supervisor by email on 25 Nov 2026.
+
+## D10 · Upper deck in 3 mm foam board (2026-12-05) · hardware
+**Context.** No budget for another material before Christmas.
+**Decision.** The deck stays in 3 mm foam board for M1. It is replaced with 3 mm PVC foam sheet, using the foam deck as the template, only if there is time at the end or if the holes loosen or the deck bends.
+**Consequences.** Risk added to the plan with the trigger "screw holes loosening or visible deck sag".
+
+## D11 · Deck mounting (2026-12-05) · hardware
+**Context.** The deck sits on the four body posts at 8.5 cm above the chassis plate. A support column under the battery was tried.
+**Decision.** Body clips at the rear, screws and nuts at the front, and one central support on the blue brace. The column under the battery was dropped because it bowed the deck.
+**Consequences.** Deck stiffness is checked again with the full load and when the car is driving.
+
+## D12 · Battery voltage measurement (2026-12-05) · hardware, firmware
+**Context.** Speed at a given throttle depends on the Zeee voltage, which matters for task 3.5.
+**Decision.** The Zeee voltage is tapped from the existing Tamiya Y adapter, with a 100 kΩ resistor in the wire at the tap and 33 kΩ to ground on the perfboard, read on GPIO 7 (ADC1, as ADC2 stops working when WiFi is on). The divider is calibrated against a multimeter.
+**Consequences.** With the resistor at the tap, a chafed wire cannot short the battery.
+
+## D13 · Electronics battery held with cable ties (2026-12-06) · hardware
+**Context.** Velcro cable straps were tried and the battery moved and fell off.
+**Decision.** Two cable ties through slots in the deck, with foam underneath. The battery is charged in place through its Tamiya connector.
+**Consequences.** The velcro straps were bought but not used.
+
+## D14 · ESP32 lengthwise with the antenna to the rear (2026-12-06) · hardware
+**Context.** Mounted across the car, the ESP32 antenna sat less than 1 cm from the battery. Facing forward, it would sit near the receiver, which also uses 2.4 GHz.
+**Decision.** The ESP32 runs along the car with the antenna to the rear, about 4 to 5 cm from the battery and away from the receiver. Its pin row with every GPIO in use faces the battery.
+**Consequences.** WiFi signal strength is measured at 5 m once the car runs. All connections are on one side of the perfboard.
+
+## D15 · Perfboard 90 × 70 mm (2026-12-06) · hardware
+**Context.** A 70 × 50 mm board would fit but leaves no spare rows between the power rails.
+**Decision.** Keep the 90 × 70 mm board, with empty rows between the 3V3, 5V and GND rails.
+**Consequences.** Less risk of solder bridges between rails, and room to rotate the ESP32 if needed.
+
+## D16 · microSD off the perfboard (2026-12-06) · hardware
+**Context.** The module has a right-angle header and would stand upright if plugged into the perfboard.
+**Decision.** The module sits flat on a foam-board frame glued to the deck, with a window for its solder joints and the card slot facing the deck edge.
+**Consequences.** Six wires run from the module to the perfboard.
+
+## D17 · 3 A fuse (2026-12-06) · hardware
+**Context.** The electronics draw about 0.5 A from the 7.2 V pack at peak, and the buck capacitors draw a short surge at power-up.
+**Decision.** A 3 A mini blade fuse in the positive lead, first after the battery connector.
+**Consequences.** It survives the power-up surge and blows before the wiring is damaged.
+
+## D18 · Wiring method without crimped connectors (2026-12-06) · hardware
+**Context.** No crimping tool or JST connectors, and no budget before Christmas.
+**Decision.** Modules keep their pins and take half Dupont jumpers grouped in heat-shrink blocks. When a jumper is too short it is spliced to 24 AWG wire. The buck output uses 18 AWG. Servo and ESC plug into male headers on the perfboard. Colour code: red 5 V, orange 3.3 V, black ground.
+**Consequences.** JST-XH connectors are a later improvement, not needed for M1.
