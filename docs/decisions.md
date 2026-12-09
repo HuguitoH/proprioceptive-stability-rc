@@ -96,3 +96,8 @@ Area: hardware, firmware, process.
 **Context.** No crimping tool or JST connectors, and no budget before Christmas.
 **Decision.** Modules keep their pins and take half Dupont jumpers grouped in heat-shrink blocks. When a jumper is too short it is spliced to 24 AWG wire. The buck output uses 18 AWG. Servo and ESC plug into male headers on the perfboard. Colour code: red 5 V, orange 3.3 V, black ground.
 **Consequences.** JST-XH connectors are a later improvement, not needed for M1.
+
+## D19 · Hall output to the GPIO (2026-12-09) · hardware
+**Context.** The Hall module is a KY-003 with an A3144E (open collector). Its LED and 680 Ω resistor run from VCC to the output, so they pull it up through the LED. At 5 V the output sits at 3.4 V without a magnet. The ESP32-S3 reads a high above about 2.48 V and its pins take at most about 3.6 V. A divider would drop the high below 2.48 V.
+**Decision.** A 10 kΩ pull-up to 3V3 on the perfboard and a 1 kΩ resistor in series between the module output and the GPIO. The module stays as bought.
+**Consequences.** The LED stays as a visual check when aligning the sensor. With a magnet the pin sits below 0.5 V. The A3144 switches only for one field direction, so its marked face must meet the south pole of the magnets (#9).
