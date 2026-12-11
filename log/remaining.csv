@@ -7,3 +7,6 @@ date,task_id,remaining_hours,note
 2026-12-08,2.2,1.5,Deck built and mounted and components placed. Balance test and daylight photos and build-log note and closing comment left.
 2026-12-08,2.3,8,Power path soldered and verified at 5.05 V. Hall probe and component inventory and perfboard layout and soldering with headers and splices and continuity check and wiring diagram left.
 2026-12-08,2.4,4,Cable holes cut. Cable groups and mini ties and strain relief and final check with everything connected left.
+2026-12-09,2.3,1,Perfboard wired and powered. Reading every input with firmware and the as-built diagram left.
+2026-12-09,2.4,1,Cable ties and strain relief done. Daylight photos and corner weights left.
+2026-12-11,2.2,0.5,Balance check moved to 2.4. Daylight photos and build-log note and closing comment left.
