@@ -65,7 +65,7 @@ Area: hardware, firmware, process.
 ## D12 · Battery voltage measurement (2026-12-05) · hardware, firmware
 **Context.** Speed at a given throttle depends on the Zeee voltage, which matters for task 3.5.
 **Decision.** The Zeee voltage is tapped from the existing Tamiya Y adapter, with a 100 kΩ resistor in the wire at the tap and 33 kΩ to ground on the perfboard, read on GPIO 7 (ADC1, as ADC2 stops working when WiFi is on). The divider is calibrated against a multimeter.
-**Consequences.** With the resistor at the tap, a chafed wire cannot short the battery.
+**Consequences.** With the resistor at the tap, a chafed wire cannot short the battery.{Pin superseded by D20}
 
 ## D13 · Electronics battery held with cable ties (2026-12-06) · hardware
 **Context.** Velcro cable straps were tried and the battery moved and fell off.
@@ -101,3 +101,21 @@ Area: hardware, firmware, process.
 **Context.** The Hall module is a KY-003 with an A3144E (open collector). Its LED and 680 Ω resistor run from VCC to the output, so they pull it up through the LED. At 5 V the output sits at 3.4 V without a magnet. The ESP32-S3 reads a high above about 2.48 V and its pins take at most about 3.6 V. A divider would drop the high below 2.48 V.
 **Decision.** A 10 kΩ pull-up to 3V3 on the perfboard and a 1 kΩ resistor in series between the module output and the GPIO. The module stays as bought.
 **Consequences.** The LED stays as a visual check when aligning the sensor. With a magnet the pin sits below 0.5 V. The A3144 switches only for one field direction, so its marked face must meet the south pole of the magnets (#9).
+
+## D20 · Pin map, BEC column and wire colours (2026-12-09) · hardware, firmware
+**Context.** The perfboard layout puts every connection on the J1 row of the ESP32-S3, the row that faces the battery. With the prototype pins the servo, ESC and receiver headers were not next to each other, so the BEC would have needed a long link across other signals.
+**Decision.** Pins: Hall 4, ESC 5, servo 6, RX CH1 7, RX CH2 15, IMU SDA 17 and SCL 18, Zeee voltage 8 (ADC1), SD CS 10, MOSI 11, SCK 12, MISO 13. The servo, ESC, CH1 and CH2 headers sit in four consecutive rows in the order − + S, so their middle pins form the BEC column, which touches nothing else. The 1k for the Hall sits in its wire, and its 10k pull-up goes straight to the 3V3 pin, so the board needs no 3V3 rail. Every conductor keeps one colour from end to end, and colours follow the function:
+
+| Colour | Function | Used for |
+|---|---|---|
+| Red | 5 V | Module VCC |
+| Black | GND | Module GND, receiver − |
+| White | BEC | Receiver + |
+| Yellow | Clock | IMU SCL, SD SCK |
+| Blue | Data out or both ways | IMU SDA, SD MOSI |
+| Green | Input to the ESP32 | Hall, RX CH1 and CH2, SD MISO |
+| Brown | Select and analogue | SD CS, Zeee voltage |
+| Orange | Reserved for 3.3 V | Not used |
+
+No colour repeats inside a group.
+**Consequences.** The Zeee voltage moves from GPIO 7 (D12) to GPIO 8, still on ADC1. config.h changes in the first 2.5 pull request. The layout is in docs/plans/perfboard.html.
