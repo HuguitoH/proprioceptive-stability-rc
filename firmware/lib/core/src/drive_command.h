@@ -8,22 +8,34 @@
 
 namespace core {
 
+// Every value type here has a constructor that takes all its fields, so a
+// forgotten field is a compile error instead of a silent zero.
+
 // Limits of one actuator channel. safeUs is where the actuator goes when there
 // is no valid command: steering centre or throttle neutral.
 // Requires minUs <= maxUs and safeUs within them.
 struct ChannelLimits {
+  constexpr ChannelLimits(uint32_t min, uint32_t max, uint32_t safe)
+      : minUs(min), maxUs(max), safeUs(safe) {}
+
   uint32_t minUs;
   uint32_t maxUs;
   uint32_t safeUs;
 };
 
 struct RcInput {
+  constexpr RcInput(uint32_t steering, uint32_t throttle, bool link)
+      : steeringUs(steering), throttleUs(throttle), linkUp(link) {}
+
   uint32_t steeringUs;
   uint32_t throttleUs;
   bool linkUp;
 };
 
 struct ActuatorCommand {
+  constexpr ActuatorCommand(uint32_t steering, uint32_t throttle)
+      : steeringUs(steering), throttleUs(throttle) {}
+
   uint32_t steeringUs;
   uint32_t throttleUs;
 };
