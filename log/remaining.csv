@@ -10,3 +10,5 @@ date,task_id,remaining_hours,note
 2026-12-09,2.3,1,Perfboard wired and powered. Reading every input with firmware and the as-built diagram left.
 2026-12-09,2.4,1,Cable ties and strain relief done. Daylight photos and corner weights left.
 2026-12-11,2.2,0.5,Balance check moved to 2.4. Daylight photos and build-log note and closing comment left.
+2026-12-11,2.5,8,Board config and control task and receiver input done. Outputs from the control task and IMU and Hall and battery voltage in the loop and SD logger task left.
+2026-12-11,3.2,5,IMU logger validated. Overnight captures (two nights) and the Allan deviation script and plot left.

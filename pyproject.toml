@@ -8,6 +8,7 @@ authors = [{ name = "Hugo Hernández Moreno" }]
 requires-python = ">=3.11"
 dependencies = [
     "matplotlib>=3.11.2",
+    "numpy>=2.0",
     "pyyaml>=6.0",
 ]
 
@@ -28,3 +29,4 @@ testpaths = ["tests"]
 
 [project.scripts]
 receiver-signal = "analysis.receiver_signal:main"
+allan-deviation = "analysis.allan_deviation:main"

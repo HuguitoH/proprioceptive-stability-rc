@@ -41,3 +41,6 @@ date,task_id,hours,note
 2026-12-09,2.3,5.0,Perfboard soldering (headers and rails and power links and 3-pin headers and resistors) with continuity checks and first power-up.
 2026-12-09,2.3,6.0,Module wires (IMU and SD and Hall and Zeee tap) with splices and heat shrink.
 2026-12-09,2.3,1.25,Plug-ins and full power-up test with the divider calibration point.
+2026-12-11,1.2,0.5,Comments and pull requests for the perfboard and second divider calibration point.
+2026-12-11,2.5,3.0,Shared board config with PSRAM and the D20 pin map and RC passthrough with link-loss stop and receiver range and jitter and the 100 Hz control task and the rc_input library.
+2026-12-11,3.2,1.5,MPU6050 driver and IMU logger with sample sequence and error counters and two validation captures (no lost samples and bias repeatable).
