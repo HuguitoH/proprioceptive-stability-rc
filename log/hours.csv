@@ -35,3 +35,9 @@ date,task_id,hours,note
 2026-12-06,2.3,1.25,Power path with 3 A fuse and switch placement and wire splice test and colour code and ESP32 pin map and perfboard rail layout.
 2026-12-07,2.4,1.0,Holes A and B and switch hole in the deck with cable pass check.
 2026-12-08,2.3,6.0,Power path soldered (Tamiya and fuse and switch and buck) with continuity checks and first power-up.
+2026-12-09,2.5,1.0,Hall output levels measured and sensor realigned on the driveshaft.
+2026-12-09,1.2,1.0,D19 and branch clean-up and pull requests and day close-out.
+2026-12-09,2.3,1.5,Component inventory and pin map and perfboard plan.
+2026-12-09,2.3,5.0,Perfboard soldering (headers and rails and power links and 3-pin headers and resistors) with continuity checks and first power-up.
+2026-12-09,2.3,6.0,Module wires (IMU and SD and Hall and Zeee tap) with splices and heat shrink.
+2026-12-09,2.3,1.25,Plug-ins and full power-up test with the divider calibration point.
