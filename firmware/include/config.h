@@ -30,6 +30,19 @@ constexpr int kSdCardMosiPin = 11;
 constexpr int kSdCardSckPin  = 12;
 constexpr int kSdCardMisoPin = 13;
 
+// - Control loop
+constexpr uint32_t kControlPeriodMs = 10;  // 100 Hz
+// 10,500 us is halfway between the 10 ms target and a full extra 1 ms tick.
+// That filters normal microsecond jitter while flagging a cycle delayed a tick.
+constexpr uint32_t kControlOverrunThresholdUs = 10'500;
+
+// ESP-IDF FreeRTOS stack depth is in bytes. Priority 5 runs ahead of Arduino's
+// loop task (priority 1), keeping control work independent of telemetry prints.
+constexpr uint32_t kControlTaskStackBytes = 4096;
+constexpr uint32_t kControlTaskPriority = 5;
+// Core 0 handles system/Wi-Fi work; pin the periodic control task to core 1.
+constexpr int kControlCore = 1;
+
 // - Receiver
 // #9: measured widths were about 1000 to 2031 us. The wider 900 to 2100 us window
 // accepts normal variation and rejects glitches.
