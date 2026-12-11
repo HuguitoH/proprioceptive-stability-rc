@@ -119,3 +119,8 @@ Area: hardware, firmware, process.
 
 No colour repeats inside a group.
 **Consequences.** The Zeee voltage moves from GPIO 7 (D12) to GPIO 8, still on ADC1. config.h changes in the first 2.5 pull request. The layout is in docs/plans/perfboard.html.
+
+## D21 · Link loss judged on both receiver channels (2026-12-11) · firmware
+**Context.** D7 assumed the receiver stops sending pulses when the link drops. rc_passthrough showed that this holds for CH1 only. CH2 keeps arriving every 16 ms at a failsafe width of about 1504 us, while the measured throttle neutral is 1462 to 1467 us.
+**Decision.** The link counts as lost when either channel is older than 40 ms. When it is lost, steering goes to the measured centre and throttle to the measured neutral, whatever CH2 reports.
+**Consequences.** With throttle applied and the transmitter off, the motor stops driving at once (#11). Relying on CH2 alone would have kept the car on the receiver's failsafe value. The 40 ms timeout of D7 still applies.

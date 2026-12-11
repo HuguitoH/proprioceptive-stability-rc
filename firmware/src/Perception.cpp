@@ -43,7 +43,7 @@ namespace {
 //  Public function implementations
 
 bool perceptionInit() {
-  Wire.begin(config::kI2cSda, config::kI2cScl);
+  Wire.begin(config::kImuSdaPin, config::kImuSclPin);
 
   if (!mpu.begin()) {
     return false;   // IMU not found
