@@ -124,3 +124,11 @@ No colour repeats inside a group.
 **Context.** D7 assumed the receiver stops sending pulses when the link drops. rc_passthrough showed that this holds for CH1 only. CH2 keeps arriving every 16 ms at a failsafe width of about 1504 us, while the measured throttle neutral is 1462 to 1467 us.
 **Decision.** The link counts as lost when either channel is older than 40 ms. When it is lost, steering goes to the measured centre and throttle to the measured neutral, whatever CH2 reports.
 **Consequences.** With throttle applied and the transmitter off, the motor stops driving at once (#11). Relying on CH2 alone would have kept the car on the receiver's failsafe value. The 40 ms timeout of D7 still applies.
+
+## D22 · Gyroscope bias calibrated at startup over about 5 s (2026-12-11) · firmware
+
+Context: night 1 (3.2, #14) gives ARW 0.22–0.25 deg/√h and bias instability 4–5 deg/h, while the static bias reaches 0.9 deg/s. Over a 10 s manoeuvre an uncorrected bias of 0.78 deg/s integrates to about 8 deg of heading error, against about 0.01 deg from white noise.
+
+Decision: at startup the firmware averages the gyroscope for about 5 s with the car still and subtracts that bias. It repeats the window if the spread shows the car moved.
+
+Consequences: the car must stay still for about 5 s after power-on. Beyond 5 s the Allan curve improves the estimate by less than 0.002 deg/s, which is below the thermal drift of the first 20–30 min, so a longer window buys nothing. Bias drift with temperature is not tracked (re-calibration at standstill is future work). The window length goes into config.h when the IMU joins the control task (step 4).
