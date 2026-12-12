@@ -30,3 +30,4 @@ testpaths = ["tests"]
 [project.scripts]
 receiver-signal = "analysis.receiver_signal:main"
 allan-deviation = "analysis.allan_deviation:main"
+steering-angle = "analysis.steering_angle:main"
