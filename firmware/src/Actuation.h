@@ -1,18 +1,15 @@
-#ifndef ACTUATION_H
-#define ACTUATION_H
+#pragma once
 
-//  Actuation module: controls the car's physical outputs
-//  (steering servo and drive motor via the ESC).
-//  This is the "hands" of the car — it acts on the world.
+// Output side of the car: the steering servo and the ESC, in microseconds.
+// It writes what it is told. Deciding what to write lives in core::decideCommand,
+// so this module stays a thin layer over the hardware.
 
-// Initializes the servo and ESC. Call once in setup().
+#include "drive_command.h"
+
+// Attaches both outputs with their measured limits, holds them at centre and
+// neutral, and waits for the ESC to arm. Call once in setup(), before the
+// control task starts.
 void actuationInit();
 
-// Sets the steering angle. The value is clamped to the
-// car's safe range internally.
-void setSteering(int angle);
-
-// Sets the motor signal (ESC). 90 = neutral/stopped.
-void setMotor(int signal);
-
-#endif
+// Only the control task calls this (single writer).
+void actuationWrite(const core::ActuatorCommand& command);

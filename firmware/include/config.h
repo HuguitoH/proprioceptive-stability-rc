@@ -61,20 +61,12 @@ constexpr uint32_t kServoMinUs = 999;
 constexpr uint32_t kServoMaxUs = 2026;
 constexpr uint32_t kSteeringCentreUs = 1509;  // measured with rc_passthrough, 11 Dec
 
-// Degrees as written by Actuation. Removed when it moves to microseconds.
-constexpr int kSteerCentre = 90;
-constexpr int kSteerLeft   = 145;   // mechanical limit
-constexpr int kSteerRight  = 35;    // mechanical limit
-
 // - ESC
 // Full trigger travel, measured with rc_passthrough on 11 Dec.
 constexpr uint32_t kEscMinUs = 970;
 constexpr uint32_t kEscMaxUs = 1965;
 constexpr uint32_t kEscNeutralUs = 1462;      // measured with rc_passthrough, 11 Dec
 constexpr unsigned long kEscArmingMs = 3000;
-
-// Degrees as written by Actuation. Removed when it moves to microseconds.
-constexpr int kMotorNeutral = 90;
 
 // - Hall sensor on the driveshaft
 constexpr int kMagnetsOnShaft = 2;

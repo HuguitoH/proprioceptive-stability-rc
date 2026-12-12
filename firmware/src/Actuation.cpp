@@ -1,31 +1,27 @@
 #include "Actuation.h"
+
 #include <Arduino.h>
 #include <ESP32Servo.h>
 
 #include "config.h"
 
-//  Private configuration (only this module needs to know)
 namespace {
-  // Objects controlling the hardware
-  Servo steeringServo;
-  Servo esc;
-}
+Servo steeringServo;
+Servo esc;
+}  // namespace
 
-//  Public function implementations
 void actuationInit() {
-  steeringServo.attach(config::kServoPin);
-  esc.attach(config::kEscPin);
-  setSteering(config::kSteerCentre);   // start centered
-  setMotor(config::kMotorNeutral);     // start stopped
-  delay(config::kEscArmingMs);  // give the ESC time to arm
+  // The limits in attach() are the last line of defence: the library clamps any
+  // value outside them, even one that never went through core::decideCommand.
+  steeringServo.attach(config::kServoPin, config::kServoMinUs, config::kServoMaxUs);
+  esc.attach(config::kEscPin, config::kEscMinUs, config::kEscMaxUs);
+
+  steeringServo.writeMicroseconds(config::kSteeringCentreUs);
+  esc.writeMicroseconds(config::kEscNeutralUs);
+  delay(config::kEscArmingMs);
 }
 
-void setSteering(int angle) {
-  // Clamp to the safe range to protect the steering mechanics
-  angle = constrain(angle, config::kSteerRight, config::kSteerLeft);
-  steeringServo.write(angle);
-}
-
-void setMotor(int signal) {
-  esc.write(signal);
+void actuationWrite(const core::ActuatorCommand& command) {
+  steeringServo.writeMicroseconds(command.steeringUs);
+  esc.writeMicroseconds(command.throttleUs);
 }

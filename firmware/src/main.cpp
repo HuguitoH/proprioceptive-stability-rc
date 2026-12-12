@@ -1,22 +1,35 @@
 #include <Arduino.h>
+#include <algorithm>
 
+#include "Actuation.h"
+#include "RcChannel.h"
 #include "config.h"
+#include "drive_command.h"
 
-// Car firmware. Step one of task 2.5: a control task that wakes every 10 ms at fixed
-// instants and measures its own period. Sensors, receiver and outputs join it one
-// module at a time, so each step can be checked on the car.
+// Car firmware, task 2.5. A control task wakes every 10 ms at fixed instants,
+// reads the receiver, decides the command and drives the servo and ESC. It also
+// measures its own period and work time. Sensors join it one module at a time.
 
 namespace {
 
-struct ControlStats {
-  uint32_t minUs = UINT32_MAX;
-  uint32_t maxUs = 0;
+RcChannel steeringChannel(config::kSteeringInputPin, config::kRcPulseMinUs, config::kRcPulseMaxUs);
+RcChannel throttleChannel(config::kThrottleInputPin, config::kRcPulseMinUs, config::kRcPulseMaxUs);
+
+constexpr core::ChannelLimits kSteeringLimits{config::kServoMinUs, config::kServoMaxUs, config::kSteeringCentreUs};
+constexpr core::ChannelLimits kThrottleLimits{config::kEscMinUs, config::kEscMaxUs, config::kEscNeutralUs};
+
+struct ControlStatus {
+  uint32_t minPeriodUs = UINT32_MAX;
+  uint32_t maxPeriodUs = 0;
   uint32_t overruns = 0;
   uint32_t samples = 0;
+  uint32_t maxWorkUs = 0;
+  core::ActuatorCommand lastCommand{config::kSteeringCentreUs, config::kEscNeutralUs};
+  bool linkUp = false;
 };
 
-ControlStats controlStats;
-portMUX_TYPE controlStatsMux = portMUX_INITIALIZER_UNLOCKED;
+ControlStatus controlStatus;
+portMUX_TYPE controlStatusMux = portMUX_INITIALIZER_UNLOCKED;
 
 void controlTask(void*) {
   TickType_t lastWake = xTaskGetTickCount();
@@ -27,22 +40,29 @@ void controlTask(void*) {
     vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(config::kControlPeriodMs));
     const uint32_t nowUs = micros();
 
-    if (hasPreviousStart) {
-      const uint32_t cycleTimeUs = nowUs - previousStartUs;
+    const auto steering = steeringChannel.read();
+    const auto throttle = throttleChannel.read();
+    const bool linkUp = isLinkUp(steering, throttle, config::kLinkTimeoutUs);
+    const core::RcInput input{steering.widthUs, throttle.widthUs, linkUp};
+    const auto command = core::decideCommand(input, kSteeringLimits, kThrottleLimits);
 
-      portENTER_CRITICAL(&controlStatsMux);
-      if (cycleTimeUs < controlStats.minUs) {
-        controlStats.minUs = cycleTimeUs;
+    actuationWrite(command);
+    const uint32_t workUs = micros() - nowUs;
+
+    portENTER_CRITICAL(&controlStatusMux);
+    controlStatus.maxWorkUs = std::max(controlStatus.maxWorkUs, workUs);
+    controlStatus.lastCommand = command;
+    controlStatus.linkUp = linkUp;
+    if (hasPreviousStart) {
+      const uint32_t periodUs = nowUs - previousStartUs;
+      controlStatus.minPeriodUs = std::min(controlStatus.minPeriodUs, periodUs);
+      controlStatus.maxPeriodUs = std::max(controlStatus.maxPeriodUs, periodUs);
+      if (periodUs > config::kControlOverrunThresholdUs) {
+        ++controlStatus.overruns;
       }
-      if (cycleTimeUs > controlStats.maxUs) {
-        controlStats.maxUs = cycleTimeUs;
-      }
-      if (cycleTimeUs > config::kControlOverrunThresholdUs) {
-        controlStats.overruns++;
-      }
-      controlStats.samples++;
-      portEXIT_CRITICAL(&controlStatsMux);
+      ++controlStatus.samples;
     }
+    portEXIT_CRITICAL(&controlStatusMux);
 
     previousStartUs = nowUs;
     hasPreviousStart = true;
@@ -53,9 +73,14 @@ void controlTask(void*) {
 
 void setup() {
   Serial.begin(115200);
+  steeringChannel.begin();
+  throttleChannel.begin();
+  // Arming happens here, before the task exists, so no throttle command can
+  // reach the ESC until it is armed.
+  actuationInit();
 
   const BaseType_t taskCreated = xTaskCreatePinnedToCore(
-      controlTask, "Control", config::kControlTaskStackBytes, nullptr,
+      controlTask, "control", config::kControlTaskStackBytes, nullptr,
       config::kControlTaskPriority, nullptr, config::kControlCore);
   if (taskCreated != pdPASS) {
     Serial.println("Failed to create control task; halting.");
@@ -66,26 +91,22 @@ void setup() {
 }
 
 void loop() {
-  static uint32_t lastReportMs = 0;
-  const uint32_t nowMs = millis();
-  if (nowMs - lastReportMs < 1000) {
-    return;
-  }
-  lastReportMs = nowMs;
-
-  ControlStats snapshot;
-  portENTER_CRITICAL(&controlStatsMux);
-  snapshot = controlStats;
-  portEXIT_CRITICAL(&controlStatsMux);
-
-  Serial.println("Control task stats");
-  if (snapshot.samples == 0) {
+  portENTER_CRITICAL(&controlStatusMux);
+  const auto status = controlStatus;
+  portEXIT_CRITICAL(&controlStatusMux);
+  if (status.samples == 0) {
     Serial.println("No complete cycles measured yet.");
-    return;
+  } else {
+    Serial.printf("Control: min %lu us  max %lu us  overruns %lu  samples %lu  work max %lu us\n",
+                  static_cast<unsigned long>(status.minPeriodUs),
+                  static_cast<unsigned long>(status.maxPeriodUs),
+                  static_cast<unsigned long>(status.overruns),
+                  static_cast<unsigned long>(status.samples),
+                  static_cast<unsigned long>(status.maxWorkUs));
   }
-  Serial.printf("Period min: %lu us, max: %lu us, overruns: %lu / %lu\n",
-                static_cast<unsigned long>(snapshot.minUs),
-                static_cast<unsigned long>(snapshot.maxUs),
-                static_cast<unsigned long>(snapshot.overruns),
-                static_cast<unsigned long>(snapshot.samples));
+  Serial.printf("Link: %s  steering: %lu us  throttle: %lu us\n",
+                status.linkUp ? "up" : "lost",
+                static_cast<unsigned long>(status.lastCommand.steeringUs),
+                static_cast<unsigned long>(status.lastCommand.throttleUs));
+  delay(1000);
 }
