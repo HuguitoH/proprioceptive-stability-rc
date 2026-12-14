@@ -14,3 +14,5 @@ date,task_id,remaining_hours,note
 2026-12-11,3.2,5,IMU logger validated. Overnight captures (two nights) and the Allan deviation script and plot left.
 2026-12-14,2.5,4,Control outputs and Hall and battery and SD logger done. IMU with the bias calibration left.
 2026-12-14,2.6,1,CI and speed estimation covered. Gyroscope bias tests left.
+2026-12-14,2.5,0,Control outputs and Hall and battery and SD logger and IMU with the bias calibration done. Nothing left.
+2026-12-14,2.6,0,CI and speed estimation and gyroscope bias covered by tests. Nothing left.
