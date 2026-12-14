@@ -65,7 +65,8 @@ void controlTask(void*) {
 
     // Decide
     const core::RcInput input{steering.widthUs, throttle.widthUs, linkUp};
-    const auto command = core::decideCommand(input, kSteeringLimits, kThrottleLimits);
+    const auto command = core::decideCommand(input, kSteeringLimits, kThrottleLimits,
+                                             config::kThrottleNeutralDeadbandUs);
     const float driveshaftRevPerS = core::driveshaftRevPerS(hallTiming, config::kHallTimeoutUs);
 
     // Act

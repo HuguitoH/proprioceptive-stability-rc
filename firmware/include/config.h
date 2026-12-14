@@ -81,6 +81,9 @@ constexpr uint32_t kEscMinUs = 970;
 constexpr uint32_t kEscMaxUs = 1965;
 constexpr uint32_t kEscNeutralUs = 1462;      // measured with rc_passthrough, 11 Dec
 constexpr unsigned long kEscArmingMs = 3000;
+// A released trigger gives 1462 to 1467 us plus receiver jitter. Anything this
+// close to neutral is sent as exact neutral, so the motor never creeps.
+constexpr uint32_t kThrottleNeutralDeadbandUs = 25;
 
 // - Traction battery (Zeee)
 // Voltage divider: 100k at the battery tap, 33k to GND (D12). Its ratio alone is
