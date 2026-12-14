@@ -69,11 +69,12 @@ constexpr uint32_t kEscNeutralUs = 1462;      // measured with rc_passthrough, 1
 constexpr unsigned long kEscArmingMs = 3000;
 
 // - Traction battery (Zeee)
-// Voltage divider: 100k at the battery tap, 33k to GND (D12).
-// Two-point calibration on 11 Dec (#8): ratios 0.2271 and 0.2279, mean 0.2275.
-constexpr float kTractionDividerFactor = 4.396f;
-// The ESP32 ADC reads about 5.5% high on this divider (14 Dec: 6.41 V on the
-// multimeter, 6.76 V reported). End-to-end two-point calibration pending.
+// Voltage divider: 100k at the battery tap, 33k to GND (D12). Its ratio alone is
+// 4.396 (11 Dec, #8), but the ESP32 ADC reads about 5.6% high on this divider.
+// End-to-end factor from two points, multimeter at the battery against the ADC
+// reading: 6.41 V at 1538 mV (14 Dec) and 8.52 V at 2050 mV (14 Dec). A single
+// gain fits both within 0.011 V, so no offset is needed.
+constexpr float kTractionDividerFactor = 4.161f;
 
 // - Hall sensor on the driveshaft
 constexpr int kMagnetsOnShaft = 2;
