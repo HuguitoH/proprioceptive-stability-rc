@@ -29,7 +29,12 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.platformio
-          key: pio-${{ hashFiles('firmware/platformio.ini') }}
+          key: pio-${{ hashFiles('firmware/platformio.ini', 'firmware/shared.ini', 'firmware/tools/*/platformio.ini') }}
       - run: pip install platformio
       - run: pio test -e native
       - run: pio run -e esp32s3
+            - name: Build the bench tools
+        run: |
+          for ini in tools/*/platformio.ini; do
+            pio run -d "$(dirname "$ini")"
+          done
