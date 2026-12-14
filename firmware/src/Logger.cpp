@@ -4,6 +4,7 @@
 #include <SD.h>
 #include <SPI.h>
 
+#include "Mpu6050.h"
 #include "config.h"
 
 namespace {
@@ -41,14 +42,20 @@ void writeHeader() {
               static_cast<unsigned long>(config::kLogFlushIntervalMs));
   file.printf("# traction divider factor %.3f (battery_mv is raw, at the tap)\n",
               config::kTractionDividerFactor);
+  file.printf("# imu: gyro %.1f LSB per deg/s, accel %.0f LSB per g, "
+              "DLPF accel %lu Hz, gyro %lu Hz\n",
+              Mpu6050::kGyroLsbPerDegS, Mpu6050::kAccelLsbPerG,
+              static_cast<unsigned long>(Mpu6050::kDlpfAccelHz),
+              static_cast<unsigned long>(Mpu6050::kDlpfGyroHz));
   file.println(core::kLogHeader);
 }
 
 void loggerTask(void*) {
-  char line[128];
+  char line[core::kLogLineMaxBytes];
   uint32_t lastFlushMs = millis();
   uint32_t lastBatteryMs = 0;
-  core::LogSample sample{0, 0, 0, 0, false, 0, 0, 0, 0};
+  core::LogSample sample{0, 0, 0, 0, false, 0, 0, 0, 0,
+                         core::ImuRaw{0, 0, 0, 0, 0, 0, 0}, false};
 
   for (;;) {
     if (millis() - lastBatteryMs >= config::kBatteryReadIntervalMs) {

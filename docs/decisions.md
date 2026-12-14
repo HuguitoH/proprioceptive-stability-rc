@@ -148,3 +148,21 @@ Context: with the SD logger running, the control task started about 490 us late 
 Decision: status printing is controlled by kStatusPrintIntervalMs and is off (0) for test runs. The SD log is the source of truth for every run. Printing is turned on only for bench work, accepting the occasional late start.
 
 Consequences: the control period holds within 9994–10006 us with the logger, the Hall sensor and the battery ADC all running. The battery stays at 10 Hz on core 0. A first conclusion that the ADC caused the late starts came from about 16 one-second windows on the monitor and was wrong. Short monitor observations are not used as evidence of timing.
+
+## D25 · IMU read in its own task (2026-12-14) · firmware
+
+Context: the control task read the MPU6050 itself, one 14-byte I2C burst per cycle, about 700 us of work. With the SDA wire pulled on the bench, the control task froze for 1.43 s and then spent about 7 ms on each failed read. During the freeze the servo and the ESC kept their last pulse, and the link-loss stop (D7, D21) could not act because it runs in the same task. The 2 ms Wire timeout did not bound the stall on this Arduino core. Some bursts during the fault returned invalid data marked as good (all fields at 0, -1 or 22873).
+
+Decision: a reader task (priority 4, core 1, every 10 ms) reads the IMU, feeds the gyroscope bias calibrator and keeps the latest sample under a mux. The control task (priority 5) only copies that sample, so it never waits for the bus. A sample older than 25 ms counts as missing: imu_ok is 0 and the IMU columns are zero. The freshness check is a pure function in core, with unit tests that cover the micros() wraparound.
+
+Consequences: SDA pulled on the bench, wheels in the air, status printing on.
+
+| | IMU read in the control task (log_0013) | Reader task (log_0014) |
+|---|---|---|
+| Run length | 47 s | 180 s |
+| Longest control period | 1,431,501 us | 10,476 us |
+| Periods over 10.5 ms | 26 | 0 |
+| Failed IMU reads | not recorded | 6,066 in about 61 s, reader kept its 100 Hz |
+| IMU after reconnecting | still failing at the end of the log, 15 s after the fault (wire moved from XDA to SDA in that time) | recovered |
+
+Control work is about 140 us per cycle again (130 to 141 us on the monitor, log_0014), against about 700 us with the read in the loop. The sample can be up to about 11 ms old when the control task takes it, which the February controller must account for together with the 4.8 ms delay of the 42 Hz gyroscope filter. The D22 calibration now runs in the reader task and overlaps the 3 s ESC arming. Because the windows are fixed blocks of 500 samples, calibration finishes 5 to 10 s after the car stops moving. Invalid bursts marked as good are still possible, as I2C has no checksum, so the analysis will drop rows that fail a plausibility check and the controller will need the same check. Why the Wire timeout does not bound the stall was not investigated, because the reader task makes it irrelevant for the control loop. A hung ESP32 is still covered only by the watchdog planned in task 2.7 (D8).

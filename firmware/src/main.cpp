@@ -2,17 +2,19 @@
 #include <algorithm>
 
 #include "Actuation.h"
+#include "ImuReader.h"
 #include "RcChannel.h"
 #include "battery.h"
 #include "config.h"
 #include "drive_command.h"
 #include "driveshaft_speed.h"
+#include "imu_freshness.h"
 #include "HallSensor.h"
 #include "Logger.h"
 
 // Car firmware, task 2.5. A control task wakes every 10 ms at fixed instants,
-// reads the receiver and the Hall sensor, decides the command, drives the servo
-// and ESC, and hands one sample per cycle to the SD logger on core 0.
+// reads the receiver and Hall sensor, takes the latest IMU sample from its reader
+// task, decides the command, drives the servo and ESC, and logs one sample per cycle.
 
 namespace {
 
@@ -33,6 +35,7 @@ struct ControlStatus {
   bool linkUp = false;
   float driveshaftRevPerS = 0.0f;
   uint32_t hallPulses = 0;
+  bool imuOk = false;
 };
 
 ControlStatus controlStatus;
@@ -54,6 +57,11 @@ void controlTask(void*) {
     const bool linkUp = isLinkUp(steering, throttle, config::kLinkTimeoutUs);
     const core::HallTiming hallTiming = hallSensor.read();
     const uint32_t hallPulses = hallSensor.pulseCount();
+    const ImuSnapshot imuSnap = imuReaderLatest();
+    const bool imuOk = core::isImuSampleFresh(imuSnap.hasSample, imuSnap.sampleUs,
+                                               nowUs, config::kImuMaxSampleAgeUs);
+    const core::ImuRaw imuSample =
+        imuOk ? imuSnap.raw : core::ImuRaw{0, 0, 0, 0, 0, 0, 0};
 
     // Decide
     const core::RcInput input{steering.widthUs, throttle.widthUs, linkUp};
@@ -64,7 +72,8 @@ void controlTask(void*) {
     actuationWrite(command);
     loggerPush(core::LogSample{cycle, nowUs, steering.widthUs, throttle.widthUs, linkUp,
                                command.steeringUs, command.throttleUs, hallPulses,
-                               hallTiming.revolutionUs});
+                               hallTiming.revolutionUs,
+                               imuSample, imuOk});
     const uint32_t workUs = micros() - nowUs;
 
     portENTER_CRITICAL(&controlStatusMux);
@@ -73,6 +82,7 @@ void controlTask(void*) {
     controlStatus.linkUp = linkUp;
     controlStatus.driveshaftRevPerS = driveshaftRevPerS;
     controlStatus.hallPulses = hallPulses;
+    controlStatus.imuOk = imuOk;
     if (hasPreviousStart) {
       const uint32_t periodUs = nowUs - previousStartUs;
       controlStatus.minPeriodUs = std::min(controlStatus.minPeriodUs, periodUs);
@@ -91,12 +101,14 @@ void controlTask(void*) {
 }
 
 void printStatus() {
+  // controlStatus is written by controlTask on the same core; copy it under its mux.
   portENTER_CRITICAL(&controlStatusMux);
   const auto status = controlStatus;
   controlStatus.maxWorkUs = 0;
   controlStatus.minPeriodUs = UINT32_MAX;
   controlStatus.maxPeriodUs = 0;
   portEXIT_CRITICAL(&controlStatusMux);
+  const ImuSnapshot imu = imuReaderLatest();
   if (status.samples == 0) {
     Serial.println("No complete cycles measured yet.");
   } else {
@@ -113,6 +125,18 @@ void printStatus() {
                 static_cast<unsigned long>(status.lastCommand.throttleUs));
   Serial.printf("Hall: %.2f rev/s  pulses: %lu\n", status.driveshaftRevPerS,
                 static_cast<unsigned long>(status.hallPulses));
+  if (imu.biasReady) {
+    Serial.printf("IMU ok=%d errors=%lu bias=(%.1f, %.1f, %.1f) counts restarts=%lu\n",
+                  status.imuOk ? 1 : 0,
+                  static_cast<unsigned long>(imu.readErrors),
+                  imu.bias.x, imu.bias.y, imu.bias.z,
+                  static_cast<unsigned long>(imu.biasRestarts));
+  } else {
+    Serial.printf("IMU ok=%d errors=%lu calibrating restarts=%lu\n",
+                  status.imuOk ? 1 : 0,
+                  static_cast<unsigned long>(imu.readErrors),
+                  static_cast<unsigned long>(imu.biasRestarts));
+  }
   Serial.printf("Battery: %.2f V  log: %s  dropped: %lu\n",
                 core::tractionVolts(loggerBatteryMv(), config::kTractionDividerFactor),
                 loggerFileName(),
@@ -123,11 +147,14 @@ void printStatus() {
 
 void setup() {
   Serial.begin(115200);
+  if (!imuReaderBegin()) {
+    Serial.println("WARNING: IMU unavailable or reader task could not start; continuing without IMU.");
+  }
+
   steeringChannel.begin();
   throttleChannel.begin();
   hallSensor.begin();
-  // Arming happens here, before the task exists, so no throttle command can
-  // reach the ESC until it is armed.
+  // IMU calibration is already running during ESC arming; control starts afterward.
   actuationInit();
 
   if (loggerBegin()) {

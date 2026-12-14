@@ -51,3 +51,6 @@ date,task_id,hours,note
 2026-12-14,2.5,5.0,Hall speed from a full driveshaft turn and battery voltage at 10 Hz and the SD logger on core 0 and timing experiments that traced late starts to serial printing (D24).
 2026-12-14,2.6,0.5,Native test suites for driveshaft speed and battery and log line format.
 2026-12-14,1.2,0.7,Pull requests and issue comments and D24 and day close-out.
+2026-12-14,2.5,1.5,IMU raw columns in the log and the IMU reader task after the SDA pull test froze the control task for 1.43 s (D25) and bench validation with the SDA pulled for 60 s.
+2026-12-14,2.6,0.3,Native tests for gyro bias and IMU sample freshness and the CI workflow indentation fix (#81).
+2026-12-14,1.2,0.5,D25 and pull requests and branch protection on main and branch clean-up.
