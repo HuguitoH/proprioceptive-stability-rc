@@ -33,7 +33,7 @@ jobs:
       - run: pip install platformio
       - run: pio test -e native
       - run: pio run -e esp32s3
-            - name: Build the bench tools
+      - name: Build the bench tools
         run: |
           for ini in tools/*/platformio.ini; do
             pio run -d "$(dirname "$ini")"
