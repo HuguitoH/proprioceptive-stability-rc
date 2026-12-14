@@ -4,7 +4,7 @@
 
 // Hardware wiring and calibration of this vehicle, in one place.
 // Every module reads its constants from here, so a pin or a limit is never
-// defined twice (it was duplicated in Control and Actuation before).
+// defined twice.
 
 namespace config {
 
@@ -40,7 +40,7 @@ constexpr uint32_t kControlOverrunThresholdUs = 10'500;
 // loop task (priority 1), keeping control work independent of telemetry prints.
 constexpr uint32_t kControlTaskStackBytes = 4096;
 constexpr uint32_t kControlTaskPriority = 5;
-// Core 0 handles system/Wi-Fi work; pin the periodic control task to core 1.
+// Core 0 handles system and WiFi work, so the periodic control task runs on core 1.
 constexpr int kControlCore = 1;
 
 // - Receiver
@@ -55,8 +55,8 @@ constexpr uint32_t kLinkTimeoutUs = 40'000;
 
 // - Steering servo
 // Range the receiver sends at full stick, measured with rc_passthrough on 11 Dec.
-// It drove the servo this far before the ESP32 was in the loop, so it is known to be
-// safe for the steering. The real mechanical limits come with task 3.4.
+// Checked again with the new servo on 13 Dec (D23): no contact with the
+// mechanical stops at either end.
 constexpr uint32_t kServoMinUs = 999;
 constexpr uint32_t kServoMaxUs = 2026;
 constexpr uint32_t kSteeringCentreUs = 1509;  // measured with rc_passthrough, 11 Dec
@@ -68,10 +68,23 @@ constexpr uint32_t kEscMaxUs = 1965;
 constexpr uint32_t kEscNeutralUs = 1462;      // measured with rc_passthrough, 11 Dec
 constexpr unsigned long kEscArmingMs = 3000;
 
+// - Traction battery (Zeee)
+// Voltage divider: 100k at the battery tap, 33k to GND (D12).
+// Two-point calibration on 11 Dec (#8): ratios 0.2271 and 0.2279, mean 0.2275.
+constexpr float kTractionDividerFactor = 4.396f;
+// The ESP32 ADC reads about 5.5% high on this divider (14 Dec: 6.41 V on the
+// multimeter, 6.76 V reported). End-to-end two-point calibration pending.
+// The battery voltage changes slowly, and an ADC read costs about 0.3 ms of the
+// 10 ms cycle, so it is read at 10 Hz instead of 100 Hz.
+constexpr uint32_t kBatteryReadEveryCycles = 10;
+
 // - Hall sensor on the driveshaft
 constexpr int kMagnetsOnShaft = 2;
 // Pulses closer than this are switch bounce.
-constexpr unsigned long kHallDebounceUs = 2000;
+constexpr uint32_t kHallDebounceUs = 2000;
+// No pulse for this long means the driveshaft is stopped. Sets the slowest
+// measurable speed: one pulse every 250 ms.
+constexpr uint32_t kHallTimeoutUs = 250'000;
 
 // - Telemetry
 constexpr int kTelemetryPort = 8080;
