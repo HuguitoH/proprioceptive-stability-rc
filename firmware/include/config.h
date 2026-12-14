@@ -20,6 +20,20 @@ constexpr int kEscPin   = 5;
 // Sensors
 constexpr int kImuSdaPin = 17;
 constexpr int kImuSclPin = 18;
+// Asked of the I2C driver, but on this core it does not bound a hung bus:
+// 14 Dec, a pulled SDA stalled one call 1.43 s, then about 7 ms per failed read.
+// The separate reader task (D25) is what keeps the control loop safe.
+constexpr uint16_t kImuI2cTimeoutMs = 2;
+constexpr uint32_t kImuPeriodMs = 10;  // same rate as the control loop
+// Normal age is at most about 11 ms with both tasks at 10 ms. One missed read
+// gives about 21 ms. 25 ms tolerates a single miss and flags anything worse.
+constexpr uint32_t kImuMaxSampleAgeUs = 25'000;
+// 4096 bytes for the I2C driver and gyro-calibration call stack.
+constexpr uint32_t kImuTaskStackBytes = 4096;
+// Below control priority 5: a hung I2C bus can never delay a control cycle.
+constexpr uint32_t kImuTaskPriority = 4;
+// Same core as control, so its higher priority preempts the IMU task.
+constexpr int kImuCore = 1;
 constexpr int kHallPin   = 4;  // D19
 // ADC1: ADC2 stops working when WiFi is on (D12).
 constexpr int kTractionVoltagePin = 8;
