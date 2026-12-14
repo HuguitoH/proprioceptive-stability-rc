@@ -106,6 +106,15 @@ constexpr uint32_t kSdSpiHz = 10'000'000;
 // for test runs: the SD log has everything.
 constexpr uint32_t kStatusPrintIntervalMs = 0;
 
+// - IMU gyroscope bias (D22)
+// 5 s at 100 Hz with the car still. Beyond that, the Allan curve improves the
+// bias estimate by less than the thermal drift of the first minutes.
+constexpr uint32_t kGyroCalibrationSamples = 500;
+// Static noise is about 3 counts (0.04 deg/s, nights 1 and 2). 15 counts is five
+// times that: noise alone never exceeds it, and any real motion (1 deg/s is 65
+// counts) does.
+constexpr uint32_t kGyroStillnessMaxStdCounts = 15;
+
 // - Telemetry
 constexpr int kTelemetryPort = 8080;
 
