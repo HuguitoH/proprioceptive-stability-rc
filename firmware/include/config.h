@@ -99,6 +99,12 @@ constexpr uint32_t kBatteryReadIntervalMs = 100;
 // Conservative SPI clock for the Dupont wires to the SD module.
 constexpr uint32_t kSdSpiHz = 10'000'000;
 
+// - Serial monitor
+// Status lines for bench work only. Printing runs on core 1 with the control task
+// and delays about 1 cycle start in 1000 by roughly 490 us (D24). 0 turns it off
+// for test runs: the SD log has everything.
+constexpr uint32_t kStatusPrintIntervalMs = 0;
+
 // - Telemetry
 constexpr int kTelemetryPort = 8080;
 

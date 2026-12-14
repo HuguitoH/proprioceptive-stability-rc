@@ -90,6 +90,35 @@ void controlTask(void*) {
   }
 }
 
+void printStatus() {
+  portENTER_CRITICAL(&controlStatusMux);
+  const auto status = controlStatus;
+  controlStatus.maxWorkUs = 0;
+  controlStatus.minPeriodUs = UINT32_MAX;
+  controlStatus.maxPeriodUs = 0;
+  portEXIT_CRITICAL(&controlStatusMux);
+  if (status.samples == 0) {
+    Serial.println("No complete cycles measured yet.");
+  } else {
+    Serial.printf("Control: min %lu us  max %lu us  overruns %lu  samples %lu  work max %lu us\n",
+                  static_cast<unsigned long>(status.minPeriodUs),
+                  static_cast<unsigned long>(status.maxPeriodUs),
+                  static_cast<unsigned long>(status.overruns),
+                  static_cast<unsigned long>(status.samples),
+                  static_cast<unsigned long>(status.maxWorkUs));
+  }
+  Serial.printf("Link: %s  steering: %lu us  throttle: %lu us\n",
+                status.linkUp ? "up" : "lost",
+                static_cast<unsigned long>(status.lastCommand.steeringUs),
+                static_cast<unsigned long>(status.lastCommand.throttleUs));
+  Serial.printf("Hall: %.2f rev/s  pulses: %lu\n", status.driveshaftRevPerS,
+                static_cast<unsigned long>(status.hallPulses));
+  Serial.printf("Battery: %.2f V  log: %s  dropped: %lu\n",
+                core::tractionVolts(loggerBatteryMv(), config::kTractionDividerFactor),
+                loggerFileName(),
+                static_cast<unsigned long>(loggerDroppedSamples()));
+}
+
 }  // namespace
 
 void setup() {
@@ -119,31 +148,10 @@ void setup() {
 }
 
 void loop() {
-  portENTER_CRITICAL(&controlStatusMux);
-  const auto status = controlStatus;
-  controlStatus.maxWorkUs = 0;
-  controlStatus.minPeriodUs = UINT32_MAX;
-  controlStatus.maxPeriodUs = 0;
-  portEXIT_CRITICAL(&controlStatusMux);
-  if (status.samples == 0) {
-    Serial.println("No complete cycles measured yet.");
-  } else {
-    Serial.printf("Control: min %lu us  max %lu us  overruns %lu  samples %lu  work max %lu us\n",
-                  static_cast<unsigned long>(status.minPeriodUs),
-                  static_cast<unsigned long>(status.maxPeriodUs),
-                  static_cast<unsigned long>(status.overruns),
-                  static_cast<unsigned long>(status.samples),
-                  static_cast<unsigned long>(status.maxWorkUs));
+  if (config::kStatusPrintIntervalMs == 0) {
+    delay(1000);
+    return;
   }
-  Serial.printf("Link: %s  steering: %lu us  throttle: %lu us\n",
-                status.linkUp ? "up" : "lost",
-                static_cast<unsigned long>(status.lastCommand.steeringUs),
-                static_cast<unsigned long>(status.lastCommand.throttleUs));
-  Serial.printf("Hall: %.2f rev/s  pulses: %lu\n", status.driveshaftRevPerS,
-                static_cast<unsigned long>(status.hallPulses));
-  Serial.printf("Battery: %.2f V  log: %s  dropped: %lu\n",
-                core::tractionVolts(loggerBatteryMv(), config::kTractionDividerFactor),
-                loggerFileName(),
-                static_cast<unsigned long>(loggerDroppedSamples()));
-  delay(1000);
+  printStatus();
+  delay(config::kStatusPrintIntervalMs);
 }
