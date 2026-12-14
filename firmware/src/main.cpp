@@ -3,6 +3,7 @@
 
 #include "Actuation.h"
 #include "RcChannel.h"
+#include "battery.h"
 #include "config.h"
 #include "drive_command.h"
 #include "driveshaft_speed.h"
@@ -31,6 +32,7 @@ struct ControlStatus {
   bool linkUp = false;
   float driveshaftRevPerS = 0.0f;
   uint32_t hallPulses = 0;
+  float tractionVolts = 0.0f;
 };
 
 ControlStatus controlStatus;
@@ -39,23 +41,31 @@ portMUX_TYPE controlStatusMux = portMUX_INITIALIZER_UNLOCKED;
 void controlTask(void*) {
   TickType_t lastWake = xTaskGetTickCount();
   uint32_t previousStartUs = 0;
+  uint32_t cycle = 0;
   bool hasPreviousStart = false;
+  float tractionVolts = 0.0f;
 
   for (;;) {
     vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(config::kControlPeriodMs));
     const uint32_t nowUs = micros();
 
+    // Sense
     const auto steering = steeringChannel.read();
     const auto throttle = throttleChannel.read();
     const bool linkUp = isLinkUp(steering, throttle, config::kLinkTimeoutUs);
+    const core::HallTiming hallTiming = hallSensor.read();
+    const uint32_t hallPulses = hallSensor.pulseCount();
+    if (cycle % config::kBatteryReadEveryCycles == 0) {
+      const uint32_t tapMilliVolts = analogReadMilliVolts(config::kTractionVoltagePin);
+      tractionVolts = core::tractionVolts(tapMilliVolts, config::kTractionDividerFactor);
+    }
+
+    // Decide
     const core::RcInput input{steering.widthUs, throttle.widthUs, linkUp};
     const auto command = core::decideCommand(input, kSteeringLimits, kThrottleLimits);
+    const float driveshaftRevPerS = core::driveshaftRevPerS(hallTiming, config::kHallTimeoutUs);
 
-    const core::HallTiming hallTiming = hallSensor.read();
-    const float driveshaftRevPerS =
-        core::driveshaftRevPerS(hallTiming, config::kHallTimeoutUs);
-    const uint32_t hallPulses = hallSensor.pulseCount();
-
+    // Act
     actuationWrite(command);
     const uint32_t workUs = micros() - nowUs;
 
@@ -65,6 +75,7 @@ void controlTask(void*) {
     controlStatus.linkUp = linkUp;
     controlStatus.driveshaftRevPerS = driveshaftRevPerS;
     controlStatus.hallPulses = hallPulses;
+    controlStatus.tractionVolts = tractionVolts;
     if (hasPreviousStart) {
       const uint32_t periodUs = nowUs - previousStartUs;
       controlStatus.minPeriodUs = std::min(controlStatus.minPeriodUs, periodUs);
@@ -78,6 +89,7 @@ void controlTask(void*) {
 
     previousStartUs = nowUs;
     hasPreviousStart = true;
+    ++cycle;
   }
 }
 
@@ -106,6 +118,9 @@ void setup() {
 void loop() {
   portENTER_CRITICAL(&controlStatusMux);
   const auto status = controlStatus;
+  controlStatus.maxWorkUs = 0;
+  controlStatus.minPeriodUs = UINT32_MAX;
+  controlStatus.maxPeriodUs = 0;
   portEXIT_CRITICAL(&controlStatusMux);
   if (status.samples == 0) {
     Serial.println("No complete cycles measured yet.");
@@ -123,5 +138,6 @@ void loop() {
                 static_cast<unsigned long>(status.lastCommand.throttleUs));
   Serial.printf("Hall: %.2f rev/s  pulses: %lu\n", status.driveshaftRevPerS,
                 static_cast<unsigned long>(status.hallPulses));
+  Serial.printf("Battery: %.2f V\n", status.tractionVolts);
   delay(1000);
 }

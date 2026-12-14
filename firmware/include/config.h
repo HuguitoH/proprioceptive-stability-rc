@@ -68,6 +68,16 @@ constexpr uint32_t kEscMaxUs = 1965;
 constexpr uint32_t kEscNeutralUs = 1462;      // measured with rc_passthrough, 11 Dec
 constexpr unsigned long kEscArmingMs = 3000;
 
+// - Traction battery (Zeee)
+// Voltage divider: 100k at the battery tap, 33k to GND (D12).
+// Two-point calibration on 11 Dec (#8): ratios 0.2271 and 0.2279, mean 0.2275.
+constexpr float kTractionDividerFactor = 4.396f;
+// The ESP32 ADC reads about 5.5% high on this divider (14 Dec: 6.41 V on the
+// multimeter, 6.76 V reported). End-to-end two-point calibration pending.
+// The battery voltage changes slowly, and an ADC read costs about 0.3 ms of the
+// 10 ms cycle, so it is read at 10 Hz instead of 100 Hz.
+constexpr uint32_t kBatteryReadEveryCycles = 10;
+
 // - Hall sensor on the driveshaft
 constexpr int kMagnetsOnShaft = 2;
 // Pulses closer than this are switch bounce.
