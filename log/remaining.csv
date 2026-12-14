@@ -12,3 +12,5 @@ date,task_id,remaining_hours,note
 2026-12-11,2.2,0.5,Balance check moved to 2.4. Daylight photos and build-log note and closing comment left.
 2026-12-11,2.5,8,Board config and control task and receiver input done. Outputs from the control task and IMU and Hall and battery voltage in the loop and SD logger task left.
 2026-12-11,3.2,5,IMU logger validated. Overnight captures (two nights) and the Allan deviation script and plot left.
+2026-12-14,2.5,4,Control outputs and Hall and battery and SD logger done. IMU with the bias calibration left.
+2026-12-14,2.6,1,CI and speed estimation covered. Gyroscope bias tests left.

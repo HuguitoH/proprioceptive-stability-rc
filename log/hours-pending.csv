@@ -1,0 +1,6 @@
+date,task_id,hours,note
+2026-12-11,3.4,0.9,First steering measurement attempts with a protractor and paper and then a pointer fixed to the wheel.
+2026-12-12,3.4,2.8,Steering probe tool and photo angle script with tests and the first sweep and the diagnosis of 17 deg of hysteresis.
+2026-12-12,3.4,2.0,Bellcrank cleaned and oiled with before and after measurement and play test and servo choice.
+2026-12-13,3.4,3.5,Servo replaced and centred with limits and BEC stall test and hysteresis measured on both wheels and D23.
+# remaining for 3.4 once it exists in main: 2 h. Final sweep of both wheels with the new servo, photos without EXIF, steering PR and issue comment.
