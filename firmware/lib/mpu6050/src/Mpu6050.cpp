@@ -1,6 +1,5 @@
 #include "Mpu6050.h"
 
-
 namespace {
 
 // Register map (MPU-6000/6050 register map, rev. 4.2).
@@ -12,10 +11,9 @@ constexpr uint8_t kRegPowerMgmt1 = 0x6B;
 
 // Values written by begin().
 constexpr uint8_t kWakeWithGyroXClock = 0x01;   // more stable than the internal oscillator
-constexpr uint8_t kDlpf44Hz = 0x03;             // below the 50 Hz Nyquist of a 100 Hz loop, provisional until 3.3
-constexpr uint8_t kGyro500Dps = 0x08;
-constexpr uint8_t kAccel8G = 0x10;
-
+constexpr uint8_t kDlpfConfig = 0x03;
+constexpr uint8_t kGyro500DpsConfig = 0x08;
+constexpr uint8_t kAccel8GConfig = 0x10;
 constexpr uint8_t kBurstBytes = 14;
 
 int16_t toInt16(const uint8_t* bytes, size_t offset) {
@@ -41,13 +39,13 @@ bool Mpu6050::begin() {
   }
   // The gyro needs about 30 ms to start after waking (datasheet). 100 ms leaves margin.
   delay(100);
-  if (!writeRegister(kRegConfig, kDlpf44Hz)) {
+  if (!writeRegister(kRegConfig, kDlpfConfig)) {
     return false;
   }
-  if (!writeRegister(kRegGyroConfig, kGyro500Dps)) {
+  if (!writeRegister(kRegGyroConfig, kGyro500DpsConfig)) {
     return false;
   }
-  if (!writeRegister(kRegAccelConfig, kAccel8G)) {
+  if (!writeRegister(kRegAccelConfig, kAccel8GConfig)) {
     return false;
   }
   return true;

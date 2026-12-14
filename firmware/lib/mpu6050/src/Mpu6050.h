@@ -7,6 +7,12 @@
 // the same instant. Units and calibration belong to the caller.
 class Mpu6050 {
  public:
+  static constexpr float kGyroLsbPerDegS = 65.5f;  // ±500 deg/s
+  static constexpr float kAccelLsbPerG = 4096.0f;  // ±8 g
+  // Set by DLPF_CFG = 3 in begin(). Each filter path adds about 4.8 ms of delay (datasheet).
+  static constexpr uint32_t kDlpfAccelHz = 44;
+  static constexpr uint32_t kDlpfGyroHz = 42;
+
   struct Raw {
     int16_t ax, ay, az;
     int16_t temp;
