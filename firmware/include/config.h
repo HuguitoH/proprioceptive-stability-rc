@@ -72,6 +72,9 @@ constexpr unsigned long kEscArmingMs = 3000;
 constexpr int kMagnetsOnShaft = 2;
 // Pulses closer than this are switch bounce.
 constexpr unsigned long kHallDebounceUs = 2000;
+// No pulse for this long means the driveshaft is stopped. Sets the slowest
+// measurable speed: one pulse every 250 ms.
+constexpr uint32_t kHallTimeoutUs = 250'000;
 
 // - Telemetry
 constexpr int kTelemetryPort = 8080;

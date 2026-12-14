@@ -5,6 +5,8 @@
 #include "RcChannel.h"
 #include "config.h"
 #include "drive_command.h"
+#include "driveshaft_speed.h"
+#include "HallSensor.h"
 
 // Car firmware, task 2.5. A control task wakes every 10 ms at fixed instants,
 // reads the receiver, decides the command and drives the servo and ESC. It also
@@ -14,6 +16,7 @@ namespace {
 
 RcChannel steeringChannel(config::kSteeringInputPin, config::kRcPulseMinUs, config::kRcPulseMaxUs);
 RcChannel throttleChannel(config::kThrottleInputPin, config::kRcPulseMinUs, config::kRcPulseMaxUs);
+HallSensor hallSensor(config::kHallPin, config::kHallDebounceUs);
 
 constexpr core::ChannelLimits kSteeringLimits{config::kServoMinUs, config::kServoMaxUs, config::kSteeringCentreUs};
 constexpr core::ChannelLimits kThrottleLimits{config::kEscMinUs, config::kEscMaxUs, config::kEscNeutralUs};
@@ -26,6 +29,8 @@ struct ControlStatus {
   uint32_t maxWorkUs = 0;
   core::ActuatorCommand lastCommand{config::kSteeringCentreUs, config::kEscNeutralUs};
   bool linkUp = false;
+  float driveshaftRevPerS = 0.0f;
+  uint32_t hallPulses = 0;
 };
 
 ControlStatus controlStatus;
@@ -46,6 +51,11 @@ void controlTask(void*) {
     const core::RcInput input{steering.widthUs, throttle.widthUs, linkUp};
     const auto command = core::decideCommand(input, kSteeringLimits, kThrottleLimits);
 
+    const core::HallTiming hallTiming = hallSensor.read();
+    const float driveshaftRevPerS =
+        core::driveshaftRevPerS(hallTiming, config::kHallTimeoutUs);
+    const uint32_t hallPulses = hallSensor.pulseCount();
+
     actuationWrite(command);
     const uint32_t workUs = micros() - nowUs;
 
@@ -53,6 +63,8 @@ void controlTask(void*) {
     controlStatus.maxWorkUs = std::max(controlStatus.maxWorkUs, workUs);
     controlStatus.lastCommand = command;
     controlStatus.linkUp = linkUp;
+    controlStatus.driveshaftRevPerS = driveshaftRevPerS;
+    controlStatus.hallPulses = hallPulses;
     if (hasPreviousStart) {
       const uint32_t periodUs = nowUs - previousStartUs;
       controlStatus.minPeriodUs = std::min(controlStatus.minPeriodUs, periodUs);
@@ -75,6 +87,7 @@ void setup() {
   Serial.begin(115200);
   steeringChannel.begin();
   throttleChannel.begin();
+  hallSensor.begin();
   // Arming happens here, before the task exists, so no throttle command can
   // reach the ESC until it is armed.
   actuationInit();
@@ -108,5 +121,7 @@ void loop() {
                 status.linkUp ? "up" : "lost",
                 static_cast<unsigned long>(status.lastCommand.steeringUs),
                 static_cast<unsigned long>(status.lastCommand.throttleUs));
+  Serial.printf("Hall: %.2f rev/s  pulses: %lu\n", status.driveshaftRevPerS,
+                static_cast<unsigned long>(status.hallPulses));
   delay(1000);
 }
