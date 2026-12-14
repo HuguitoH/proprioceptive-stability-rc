@@ -8,10 +8,11 @@
 #include "drive_command.h"
 #include "driveshaft_speed.h"
 #include "HallSensor.h"
+#include "Logger.h"
 
 // Car firmware, task 2.5. A control task wakes every 10 ms at fixed instants,
-// reads the receiver, decides the command and drives the servo and ESC. It also
-// measures its own period and work time. Sensors join it one module at a time.
+// reads the receiver and the Hall sensor, decides the command, drives the servo
+// and ESC, and hands one sample per cycle to the SD logger on core 0.
 
 namespace {
 
@@ -32,7 +33,6 @@ struct ControlStatus {
   bool linkUp = false;
   float driveshaftRevPerS = 0.0f;
   uint32_t hallPulses = 0;
-  float tractionVolts = 0.0f;
 };
 
 ControlStatus controlStatus;
@@ -43,7 +43,6 @@ void controlTask(void*) {
   uint32_t previousStartUs = 0;
   uint32_t cycle = 0;
   bool hasPreviousStart = false;
-  float tractionVolts = 0.0f;
 
   for (;;) {
     vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(config::kControlPeriodMs));
@@ -55,10 +54,6 @@ void controlTask(void*) {
     const bool linkUp = isLinkUp(steering, throttle, config::kLinkTimeoutUs);
     const core::HallTiming hallTiming = hallSensor.read();
     const uint32_t hallPulses = hallSensor.pulseCount();
-    if (cycle % config::kBatteryReadEveryCycles == 0) {
-      const uint32_t tapMilliVolts = analogReadMilliVolts(config::kTractionVoltagePin);
-      tractionVolts = core::tractionVolts(tapMilliVolts, config::kTractionDividerFactor);
-    }
 
     // Decide
     const core::RcInput input{steering.widthUs, throttle.widthUs, linkUp};
@@ -67,6 +62,9 @@ void controlTask(void*) {
 
     // Act
     actuationWrite(command);
+    loggerPush(core::LogSample{cycle, nowUs, steering.widthUs, throttle.widthUs, linkUp,
+                               command.steeringUs, command.throttleUs, hallPulses,
+                               hallTiming.revolutionUs});
     const uint32_t workUs = micros() - nowUs;
 
     portENTER_CRITICAL(&controlStatusMux);
@@ -75,7 +73,6 @@ void controlTask(void*) {
     controlStatus.linkUp = linkUp;
     controlStatus.driveshaftRevPerS = driveshaftRevPerS;
     controlStatus.hallPulses = hallPulses;
-    controlStatus.tractionVolts = tractionVolts;
     if (hasPreviousStart) {
       const uint32_t periodUs = nowUs - previousStartUs;
       controlStatus.minPeriodUs = std::min(controlStatus.minPeriodUs, periodUs);
@@ -93,29 +90,7 @@ void controlTask(void*) {
   }
 }
 
-}  // namespace
-
-void setup() {
-  Serial.begin(115200);
-  steeringChannel.begin();
-  throttleChannel.begin();
-  hallSensor.begin();
-  // Arming happens here, before the task exists, so no throttle command can
-  // reach the ESC until it is armed.
-  actuationInit();
-
-  const BaseType_t taskCreated = xTaskCreatePinnedToCore(
-      controlTask, "control", config::kControlTaskStackBytes, nullptr,
-      config::kControlTaskPriority, nullptr, config::kControlCore);
-  if (taskCreated != pdPASS) {
-    Serial.println("Failed to create control task; halting.");
-    while (true) {
-      delay(1000);
-    }
-  }
-}
-
-void loop() {
+void printStatus() {
   portENTER_CRITICAL(&controlStatusMux);
   const auto status = controlStatus;
   controlStatus.maxWorkUs = 0;
@@ -138,6 +113,45 @@ void loop() {
                 static_cast<unsigned long>(status.lastCommand.throttleUs));
   Serial.printf("Hall: %.2f rev/s  pulses: %lu\n", status.driveshaftRevPerS,
                 static_cast<unsigned long>(status.hallPulses));
-  Serial.printf("Battery: %.2f V\n", status.tractionVolts);
-  delay(1000);
+  Serial.printf("Battery: %.2f V  log: %s  dropped: %lu\n",
+                core::tractionVolts(loggerBatteryMv(), config::kTractionDividerFactor),
+                loggerFileName(),
+                static_cast<unsigned long>(loggerDroppedSamples()));
+}
+
+}  // namespace
+
+void setup() {
+  Serial.begin(115200);
+  steeringChannel.begin();
+  throttleChannel.begin();
+  hallSensor.begin();
+  // Arming happens here, before the task exists, so no throttle command can
+  // reach the ESC until it is armed.
+  actuationInit();
+
+  if (loggerBegin()) {
+    Serial.printf("Logging to %s\n", loggerFileName());
+  } else {
+    Serial.println("WARNING: SD card not available, nothing is being recorded.");
+  }
+
+  const BaseType_t taskCreated = xTaskCreatePinnedToCore(
+      controlTask, "control", config::kControlTaskStackBytes, nullptr,
+      config::kControlTaskPriority, nullptr, config::kControlCore);
+  if (taskCreated != pdPASS) {
+    Serial.println("Failed to create control task; halting.");
+    while (true) {
+      delay(1000);
+    }
+  }
+}
+
+void loop() {
+  if (config::kStatusPrintIntervalMs == 0) {
+    delay(1000);
+    return;
+  }
+  printStatus();
+  delay(config::kStatusPrintIntervalMs);
 }

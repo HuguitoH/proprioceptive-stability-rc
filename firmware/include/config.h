@@ -74,9 +74,6 @@ constexpr unsigned long kEscArmingMs = 3000;
 constexpr float kTractionDividerFactor = 4.396f;
 // The ESP32 ADC reads about 5.5% high on this divider (14 Dec: 6.41 V on the
 // multimeter, 6.76 V reported). End-to-end two-point calibration pending.
-// The battery voltage changes slowly, and an ADC read costs about 0.3 ms of the
-// 10 ms cycle, so it is read at 10 Hz instead of 100 Hz.
-constexpr uint32_t kBatteryReadEveryCycles = 10;
 
 // - Hall sensor on the driveshaft
 constexpr int kMagnetsOnShaft = 2;
@@ -85,6 +82,28 @@ constexpr uint32_t kHallDebounceUs = 2000;
 // No pulse for this long means the driveshaft is stopped. Sets the slowest
 // measurable speed: one pulse every 250 ms.
 constexpr uint32_t kHallTimeoutUs = 250'000;
+
+// - SD logger (task 2.6)
+// 2 s of samples: an SD stall that long loses nothing.
+constexpr uint32_t kLogQueueLength = 200;
+// snprintf and the SD and FAT code need more stack than the control task.
+constexpr uint32_t kLoggerTaskStackBytes = 8192;
+// Below the control task (5) and above Arduino's loop (1).
+constexpr uint32_t kLoggerTaskPriority = 2;
+constexpr int kLoggerCore = 0;
+// At most this much data is lost if the power is cut.
+constexpr uint32_t kLogFlushIntervalMs = 1000;
+// Battery read at 10 Hz in the logger task: in the control task the ADC delayed
+// some cycles by about 450 us (14 Dec).
+constexpr uint32_t kBatteryReadIntervalMs = 100;
+// Conservative SPI clock for the Dupont wires to the SD module.
+constexpr uint32_t kSdSpiHz = 10'000'000;
+
+// - Serial monitor
+// Status lines for bench work only. Printing runs on core 1 with the control task
+// and delays about 1 cycle start in 1000 by roughly 490 us (D24). 0 turns it off
+// for test runs: the SD log has everything.
+constexpr uint32_t kStatusPrintIntervalMs = 0;
 
 // - Telemetry
 constexpr int kTelemetryPort = 8080;
