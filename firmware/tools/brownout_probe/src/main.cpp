@@ -8,7 +8,13 @@
 #include <WiFi.h>
 #include <WiFiUdp.h>
 
+// The real credentials live in secrets.h, which git ignores. A fresh clone or the
+// CI builds with the example values instead.
+#if __has_include("secrets.h")
 #include "secrets.h"
+#else
+#include "secrets.example.h"
+#endif
 
 namespace {
 

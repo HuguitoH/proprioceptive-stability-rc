@@ -3,6 +3,8 @@
 firmware/include/secrets.h
 compile_commands.json
 logs/
+# PlatformIO writes machine-specific editor files into every project folder it opens.
+firmware/**/.vscode/
 
 # - Python
 .venv/
