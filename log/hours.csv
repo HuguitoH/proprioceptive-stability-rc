@@ -44,3 +44,10 @@ date,task_id,hours,note
 2026-12-11,1.2,0.5,Comments and pull requests for the perfboard and second divider calibration point.
 2026-12-11,2.5,3.0,Shared board config with PSRAM and the D20 pin map and RC passthrough with link-loss stop and receiver range and jitter and the 100 Hz control task and the rc_input library.
 2026-12-11,3.2,1.5,MPU6050 driver and IMU logger with sample sequence and error counters and two validation captures (no lost samples and bias repeatable).
+2026-12-11,3.2,1.0,Allan deviation script with tests and night 1 analysis and the rebase of the PR onto the merged logger.
+2026-12-11,2.5,1.4,Drive command decision with native tests and actuation in microseconds and the control task driving the servo and ESC with link-loss stop verified.
+2026-12-12,1.2,0.6,Branch clean-up and comments and D22 and the replan rebase with failing planner tests traced to the poster date.
+2026-12-12,3.2,0.4,Night 2 analysis and repeatability table and issue close-out.
+2026-12-14,2.5,5.0,Hall speed from a full driveshaft turn and battery voltage at 10 Hz and the SD logger on core 0 and timing experiments that traced late starts to serial printing (D24).
+2026-12-14,2.6,0.5,Native test suites for driveshaft speed and battery and log line format.
+2026-12-14,1.2,0.7,Pull requests and issue comments and D24 and day close-out.
