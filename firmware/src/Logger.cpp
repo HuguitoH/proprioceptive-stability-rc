@@ -36,9 +36,14 @@ bool openNextFile() {
 }
 
 void writeHeader() {
-  file.println("# car firmware, built " __DATE__ " " __TIME__);
+  file.printf("# car firmware %s, built %s %s\n", FIRMWARE_VERSION, __DATE__, __TIME__);
   // Why the chip last started (1 power-on, 4 panic, 6 task watchdog, 9 brownout).
   file.printf("# reset reason %d\n", static_cast<int>(esp_reset_reason()));
+  file.printf("# throttle us: reverse cap %lu, forward cap %lu, neutral %lu, deadband %lu\n",
+              static_cast<unsigned long>(config::kThrottleReverseCapUs),
+              static_cast<unsigned long>(config::kThrottleForwardCapUs),
+              static_cast<unsigned long>(config::kEscNeutralUs),
+              static_cast<unsigned long>(config::kThrottleNeutralDeadbandUs));
   file.printf("# control period %lu ms, battery every %lu ms, flush every %lu ms\n",
               static_cast<unsigned long>(config::kControlPeriodMs),
               static_cast<unsigned long>(config::kBatteryReadIntervalMs),
