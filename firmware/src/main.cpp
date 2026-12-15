@@ -12,6 +12,7 @@
 #include "imu_freshness.h"
 #include "HallSensor.h"
 #include "Logger.h"
+#include "throttle_interlock.h"
 
 // Car firmware, task 2.5. A control task wakes every 10 ms at fixed instants,
 // reads the receiver and Hall sensor, takes the latest IMU sample from its reader
@@ -47,6 +48,7 @@ void controlTask(void*) {
   uint32_t previousStartUs = 0;
   uint32_t cycle = 0;
   bool hasPreviousStart = false;
+  core::ThrottleInterlock throttleInterlock{config::kEscNeutralUs};
   const esp_err_t watchdogAddResult = esp_task_wdt_add(nullptr);
   bool watchdogSubscribed = watchdogAddResult == ESP_OK;
   if (!watchdogSubscribed) {
@@ -72,8 +74,10 @@ void controlTask(void*) {
 
     // Decide
     const core::RcInput input{steering.widthUs, throttle.widthUs, linkUp};
-    const auto command = core::decideCommand(input, kSteeringLimits, kThrottleLimits,
+    const auto decided = core::decideCommand(input, kSteeringLimits, kThrottleLimits,
                                              config::kThrottleNeutralDeadbandUs);
+    const core::ActuatorCommand command{
+        decided.steeringUs, throttleInterlock.apply(linkUp, decided.throttleUs)};
     const float driveshaftRevPerS = core::driveshaftRevPerS(hallTiming, config::kHallTimeoutUs);
 
     // Act
