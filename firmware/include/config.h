@@ -56,6 +56,10 @@ constexpr uint32_t kControlTaskStackBytes = 4096;
 constexpr uint32_t kControlTaskPriority = 5;
 // Core 0 handles system and WiFi work, so the periodic control task runs on core 1.
 constexpr int kControlCore = 1;
+// Task watchdog on the control task (D8). This core counts the timeout in whole
+// seconds, so a hang keeps the last pulse for up to 1 s, then the reset stops the
+// pulses and setup() re-arms the ESC at neutral.
+constexpr uint32_t kControlWatchdogTimeoutS = 1;
 
 // - Receiver
 // #9: measured widths were about 1000 to 2031 us. The wider 900 to 2100 us window

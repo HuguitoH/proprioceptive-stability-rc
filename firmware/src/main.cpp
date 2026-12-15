@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <algorithm>
+#include <esp_task_wdt.h>
 
 #include "Actuation.h"
 #include "ImuReader.h"
@@ -46,6 +47,12 @@ void controlTask(void*) {
   uint32_t previousStartUs = 0;
   uint32_t cycle = 0;
   bool hasPreviousStart = false;
+  const esp_err_t watchdogAddResult = esp_task_wdt_add(nullptr);
+  bool watchdogSubscribed = watchdogAddResult == ESP_OK;
+  if (!watchdogSubscribed) {
+    Serial.printf("WARNING: control task watchdog subscription failed (%d).\n",
+                  static_cast<int>(watchdogAddResult));
+  }
 
   for (;;) {
     vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(config::kControlPeriodMs));
@@ -98,6 +105,18 @@ void controlTask(void*) {
     previousStartUs = nowUs;
     hasPreviousStart = true;
     ++cycle;
+
+    // Feed only after the complete cycle, including Act, has finished.
+    if (watchdogSubscribed) {
+      esp_task_wdt_reset();
+    }
+
+#ifdef WATCHDOG_SELF_TEST
+    // Bench only: hang with whatever throttle is applied, to prove the reset stops the motor.
+    if (cycle == 2000) {
+      for (;;) {}
+    }
+#endif
   }
 }
 
@@ -163,6 +182,18 @@ void setup() {
   } else {
     Serial.println("WARNING: SD card not available, nothing is being recorded.");
   }
+
+  // The core starts the task watchdog at boot (5 s, watching core 0's idle task).
+  // Reconfiguring it in place returned ESP_OK but measured about 7.3 s, so rebuild
+  // it. Core 0's idle task stays out: an SD stall can last longer than 1 s.
+  const esp_err_t idleRemoved = esp_task_wdt_delete(xTaskGetIdleTaskHandleForCPU(0));
+  Serial.printf("WDT delete idle0: %d\n",
+                static_cast<int>(idleRemoved));
+  const esp_err_t watchdogStopped = esp_task_wdt_deinit();
+  Serial.printf("WDT deinit: %d\n", static_cast<int>(watchdogStopped));
+  const esp_err_t watchdogStarted =
+      esp_task_wdt_init(config::kControlWatchdogTimeoutS, true);
+  Serial.printf("WDT init: %d\n", static_cast<int>(watchdogStarted));
 
   const BaseType_t taskCreated = xTaskCreatePinnedToCore(
       controlTask, "control", config::kControlTaskStackBytes, nullptr,
