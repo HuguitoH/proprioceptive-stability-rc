@@ -88,6 +88,16 @@ constexpr unsigned long kEscArmingMs = 3000;
 // A released trigger gives 1462 to 1467 us plus receiver jitter. Anything this
 // close to neutral is sent as exact neutral, so the motor never creeps.
 constexpr uint32_t kThrottleNeutralDeadbandUs = 25;
+// Throttle caps: a test and safety limit, not a measurement. The full trigger
+// travel stays in kEscMinUs and kEscMaxUs because the ESC driver needs it.
+// With the cap, full trigger sends exactly this width, so the cap is also the
+// fixed pulse of a speed run (3.5). Hallway rehearsal on 15 Dec: only 1580
+// reached steady speed within 4 m. In the room on 16 Dec it is set per run in
+// 10 us steps from 1550, as far as the room length allows.
+constexpr uint32_t kThrottleForwardCapUs = 1550;
+// Reverse is only used to move the car back to the start mark, so it gets a
+// low cap instead of the full travel.
+constexpr uint32_t kThrottleReverseCapUs = 1300;
 
 // - Traction battery (Zeee)
 // Voltage divider: 100k at the battery tap, 33k to GND (D12). Its ratio alone is

@@ -24,8 +24,13 @@ RcChannel steeringChannel(config::kSteeringInputPin, config::kRcPulseMinUs, conf
 RcChannel throttleChannel(config::kThrottleInputPin, config::kRcPulseMinUs, config::kRcPulseMaxUs);
 HallSensor hallSensor(config::kHallPin, config::kHallDebounceUs);
 
-constexpr core::ChannelLimits kSteeringLimits{config::kServoMinUs, config::kServoMaxUs, config::kSteeringCentreUs};
-constexpr core::ChannelLimits kThrottleLimits{config::kEscMinUs, config::kEscMaxUs, config::kEscNeutralUs};
+constexpr core::ChannelLimits kSteeringLimits{config::kServoMinUs,
+                                              config::kServoMaxUs,
+                                              config::kSteeringCentreUs};
+
+constexpr core::ChannelLimits kThrottleLimits{config::kThrottleReverseCapUs,
+                                              config::kThrottleForwardCapUs,
+                                              config::kEscNeutralUs};
 
 struct ControlStatus {
   uint32_t minPeriodUs = UINT32_MAX;
