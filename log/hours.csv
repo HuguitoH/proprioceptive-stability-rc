@@ -54,3 +54,6 @@ date,task_id,hours,note
 2026-12-14,2.5,1.5,IMU raw columns in the log and the IMU reader task after the SDA pull test froze the control task for 1.43 s (D25) and bench validation with the SDA pulled for 60 s.
 2026-12-14,2.6,0.3,Native tests for gyro bias and IMU sample freshness and the CI workflow indentation fix (#81).
 2026-12-14,1.2,0.5,D25 and pull requests and branch protection on main and branch clean-up.
+2026-12-15,2.7,3.5,Neutral deadband after the clamp and loose and swapped receiver plugs found from the failsafe value and task watchdog rebuilt from about 7.3 s to 1 s and throttle interlock after startup and link loss with bench tests (log_0020 to log_0029).
+2026-12-15,2.6,0.5,Native tests for the neutral deadband and the throttle interlock.
+2026-12-15,1.2,0.3,Commits moved off main to the feature branch and the plan for the room session.

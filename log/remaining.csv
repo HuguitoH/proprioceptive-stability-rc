@@ -16,3 +16,4 @@ date,task_id,remaining_hours,note
 2026-12-14,2.6,1,CI and speed estimation covered. Gyroscope bias tests left.
 2026-12-14,2.5,0,Control outputs and Hall and battery and SD logger and IMU with the bias calibration done. Nothing left.
 2026-12-14,2.6,0,CI and speed estimation and gyroscope bias covered by tests. Nothing left.
+2026-12-15,2.7,3,Link-loss stop and stop time and watchdog and neutral deadband and throttle interlock done. Speed limit from the hallway test and the dead man through the fixed-pulse mode and D26 left.
