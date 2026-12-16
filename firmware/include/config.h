@@ -73,10 +73,14 @@ constexpr uint32_t kLinkTimeoutUs = 40'000;
 
 // - Steering servo
 // Range the receiver sends at full stick, measured with rc_passthrough on 11 Dec.
-// Checked again with the new servo on 13 Dec (D23): no contact with the
-// mechanical stops at either end.
+// The left end has no contact with the mechanical stops (D23).
 constexpr uint32_t kServoMinUs = 999;
-constexpr uint32_t kServoMaxUs = 2026;
+// Lowered from 2026 (D27). Past about 1975 us the right wheel, the inner one,
+// binds under drive torque and slows the car by 10 to 25 % (logs 0010 to 0018,
+// 15 Dec). The turning radius at this limit matches the left side at full lock
+// (0.89 and 0.90 m, room session 16 Dec, at the old 10-bit resolution), so no
+// usable lock is lost.
+constexpr uint32_t kServoMaxUs = 1950;
 constexpr uint32_t kSteeringCentreUs = 1509;  // measured with rc_passthrough, 11 Dec
 
 // - ESC
