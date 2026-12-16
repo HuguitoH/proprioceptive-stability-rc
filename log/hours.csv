@@ -57,3 +57,8 @@ date,task_id,hours,note
 2026-12-15,2.7,3.5,Neutral deadband after the clamp and loose and swapped receiver plugs found from the failsafe value and task watchdog rebuilt from about 7.3 s to 1 s and throttle interlock after startup and link loss with bench tests (log_0020 to log_0029).
 2026-12-15,2.6,0.5,Native tests for the neutral deadband and the throttle interlock.
 2026-12-15,1.2,0.3,Commits moved off main to the feature branch and the plan for the room session.
+2026-12-16,3.1,0.75,Encoder calibration from four push runs over 10.10 m (0.0518 m per pulse within 1.5 %).
+2026-12-16,5.2,0.5,Photos of the car and wheelbase measurement for the poster.
+2026-12-16,2.5,0.75,PWM quantisation traced to the 10-bit ESP32Servo timer and fixed at 14 bits with the attach order and width check and verified in logs 0031 to 0033 (D28).
+2026-12-16,1.2,0.25,Fixes split into commits and the version hash made to ignore untracked files and the pull request.
+2026-12-16,3.5,2.5,Fixed pulse speed runs from 1570 to 1610 us with trim and coast and turning circles at full lock (R from v over yaw rate) and side video.
