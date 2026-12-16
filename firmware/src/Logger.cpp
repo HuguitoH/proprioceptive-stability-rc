@@ -37,6 +37,7 @@ bool openNextFile() {
 
 void writeHeader() {
   file.printf("# car firmware %s, built %s %s\n", FIRMWARE_VERSION, __DATE__, __TIME__);
+  file.printf("# pwm timer %d bit\n", config::kPwmTimerWidthBits);
   // Why the chip last started (1 power-on, 4 panic, 6 task watchdog, 9 brownout).
   file.printf("# reset reason %d\n", static_cast<int>(esp_reset_reason()));
   file.printf("# throttle us: reverse cap %lu, forward cap %lu, neutral %lu, deadband %lu\n",

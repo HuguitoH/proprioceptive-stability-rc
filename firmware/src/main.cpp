@@ -184,7 +184,12 @@ void setup() {
   throttleChannel.begin();
   hallSensor.begin();
   // IMU calibration is already running during ESC arming; control starts afterward.
-  actuationInit();
+  if (!actuationInit()) {
+    Serial.println("Actuation initialization failed; ESC arming and control startup halted.");
+    while (true) {
+      delay(1000);
+    }
+  }
 
   if (loggerBegin()) {
     Serial.printf("Logging to %s\n", loggerFileName());

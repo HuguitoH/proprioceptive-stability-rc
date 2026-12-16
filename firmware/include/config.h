@@ -71,6 +71,14 @@ constexpr uint32_t kRcPulseMaxUs = 2100;
 // 40 ms tolerates one lost frame and still stops the car quickly.
 constexpr uint32_t kLinkTimeoutUs = 40'000;
 
+// - PWM outputs (servo and ESC)
+// D28: ESP32Servo defaults to a 10-bit timer, so every width was rounded down to
+// a 19.5 us step and the ESC and the servo saw only a few distinct widths (room
+// session, 16 Dec). In the air, 1581 and 1583 us gave 2.8 and 4.4 m/s. The S3
+// allows 14 bits, about 1.22 us per step. It must be set after attach(), because
+// attach() resets the width to the library default.
+constexpr int kPwmTimerWidthBits = 14;
+
 // - Steering servo
 // Range the receiver sends at full stick, measured with rc_passthrough on 11 Dec.
 // The left end has no contact with the mechanical stops (D23).
