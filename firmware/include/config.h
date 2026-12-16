@@ -103,10 +103,10 @@ constexpr uint32_t kThrottleNeutralDeadbandUs = 25;
 // Throttle caps: a test and safety limit, not a measurement. The full trigger
 // travel stays in kEscMinUs and kEscMaxUs because the ESC driver needs it.
 // With the cap, full trigger sends exactly this width, so the cap is also the
-// fixed pulse of a speed run (3.5). Hallway rehearsal on 15 Dec: only 1580
-// reached steady speed within 4 m. In the room on 16 Dec it is set per run in
-// 10 us steps from 1550, as far as the room length allows.
-constexpr uint32_t kThrottleForwardCapUs = 1550;
+// fixed pulse of a speed run (3.5). It is set per run. The room session on
+// 16 Dec used 1570 to 1610 us at the old 10-bit resolution (D28), so those runs
+// saw only a few distinct widths. The runs are repeated in the hallway at 14 bits.
+constexpr uint32_t kThrottleForwardCapUs = 1570;
 // Reverse is only used to move the car back to the start mark, so it gets a
 // low cap instead of the full travel.
 constexpr uint32_t kThrottleReverseCapUs = 1300;
