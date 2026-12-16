@@ -56,6 +56,10 @@ constexpr uint32_t kControlTaskStackBytes = 4096;
 constexpr uint32_t kControlTaskPriority = 5;
 // Core 0 handles system and WiFi work, so the periodic control task runs on core 1.
 constexpr int kControlCore = 1;
+// Task watchdog on the control task (D8). This core counts the timeout in whole
+// seconds, so a hang keeps the last pulse for up to 1 s, then the reset stops the
+// pulses and setup() re-arms the ESC at neutral.
+constexpr uint32_t kControlWatchdogTimeoutS = 1;
 
 // - Receiver
 // #9: measured widths were about 1000 to 2031 us. The wider 900 to 2100 us window
@@ -67,12 +71,24 @@ constexpr uint32_t kRcPulseMaxUs = 2100;
 // 40 ms tolerates one lost frame and still stops the car quickly.
 constexpr uint32_t kLinkTimeoutUs = 40'000;
 
+// - PWM outputs (servo and ESC)
+// D28: ESP32Servo defaults to a 10-bit timer, so every width was rounded down to
+// a 19.5 us step and the ESC and the servo saw only a few distinct widths (room
+// session, 16 Dec). In the air, 1581 and 1583 us gave 2.8 and 4.4 m/s. The S3
+// allows 14 bits, about 1.22 us per step. It must be set after attach(), because
+// attach() resets the width to the library default.
+constexpr int kPwmTimerWidthBits = 14;
+
 // - Steering servo
 // Range the receiver sends at full stick, measured with rc_passthrough on 11 Dec.
-// Checked again with the new servo on 13 Dec (D23): no contact with the
-// mechanical stops at either end.
+// The left end has no contact with the mechanical stops (D23).
 constexpr uint32_t kServoMinUs = 999;
-constexpr uint32_t kServoMaxUs = 2026;
+// Lowered from 2026 (D27). Past about 1975 us the right wheel, the inner one,
+// binds under drive torque and slows the car by 10 to 25 % (logs 0010 to 0018,
+// 15 Dec). The turning radius at this limit matches the left side at full lock
+// (0.89 and 0.90 m, room session 16 Dec, at the old 10-bit resolution), so no
+// usable lock is lost.
+constexpr uint32_t kServoMaxUs = 1950;
 constexpr uint32_t kSteeringCentreUs = 1509;  // measured with rc_passthrough, 11 Dec
 
 // - ESC
@@ -81,6 +97,19 @@ constexpr uint32_t kEscMinUs = 970;
 constexpr uint32_t kEscMaxUs = 1965;
 constexpr uint32_t kEscNeutralUs = 1462;      // measured with rc_passthrough, 11 Dec
 constexpr unsigned long kEscArmingMs = 3000;
+// A released trigger gives 1462 to 1467 us plus receiver jitter. Anything this
+// close to neutral is sent as exact neutral, so the motor never creeps.
+constexpr uint32_t kThrottleNeutralDeadbandUs = 25;
+// Throttle caps: a test and safety limit, not a measurement. The full trigger
+// travel stays in kEscMinUs and kEscMaxUs because the ESC driver needs it.
+// With the cap, full trigger sends exactly this width, so the cap is also the
+// fixed pulse of a speed run (3.5). It is set per run. The room session on
+// 16 Dec used 1570 to 1610 us at the old 10-bit resolution (D28), so those runs
+// saw only a few distinct widths. The runs are repeated in the hallway at 14 bits.
+constexpr uint32_t kThrottleForwardCapUs = 1570;
+// Reverse is only used to move the car back to the start mark, so it gets a
+// low cap instead of the full travel.
+constexpr uint32_t kThrottleReverseCapUs = 1300;
 
 // - Traction battery (Zeee)
 // Voltage divider: 100k at the battery tap, 33k to GND (D12). Its ratio alone is

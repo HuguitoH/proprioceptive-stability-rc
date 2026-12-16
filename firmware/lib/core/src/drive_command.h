@@ -40,17 +40,29 @@ struct ActuatorCommand {
   uint32_t throttleUs;
 };
 
+// Throttle widths within deadbandUs of neutral (inclusive) become exactly
+// neutral, so a released trigger never leaves the motor creeping.
+inline uint32_t applyNeutralDeadband(uint32_t widthUs, uint32_t neutralUs,
+                                     uint32_t deadbandUs) {
+  const uint32_t distance =
+      widthUs >= neutralUs ? widthUs - neutralUs : neutralUs - widthUs;
+  return distance <= deadbandUs ? neutralUs : widthUs;
+}
+
 // Startup is handled by the same path as a lost link: until the first valid
 // pulses arrive, linkUp is false and the actuators stay safe (D21).
 inline ActuatorCommand decideCommand(const RcInput& input,
                                      const ChannelLimits& steering,
-                                     const ChannelLimits& throttle) {
+                                     const ChannelLimits& throttle,
+                                     uint32_t throttleDeadbandUs) {
   if (!input.linkUp) {
     return {steering.safeUs, throttle.safeUs};
   }
+  const uint32_t throttleUs =
+      std::clamp(input.throttleUs, throttle.minUs, throttle.maxUs);
   return {
     std::clamp(input.steeringUs, steering.minUs, steering.maxUs),
-    std::clamp(input.throttleUs, throttle.minUs, throttle.maxUs),
+    applyNeutralDeadband(throttleUs, throttle.safeUs, throttleDeadbandUs),
   };
 }
 

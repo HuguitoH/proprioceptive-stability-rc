@@ -4,3 +4,5 @@ date,task_id,hours,note
 2026-12-12,3.4,2.0,Bellcrank cleaned and oiled with before and after measurement and play test and servo choice.
 2026-12-13,3.4,3.5,Servo replaced and centred with limits and BEC stall test and hysteresis measured on both wheels and D23.
 # remaining for 3.4 once it exists in main: 2 h. Final sweep of both wheels with the new servo, photos without EXIF, steering PR and issue comment.
+2026-12-16,3.5,2.5,Fixed pulse speed runs from 1570 to 1610 us with trim and coast and turning circles at full lock (R from v over yaw rate) and side video.
+2026-12-16,3.5,2.5,Fixed pulse speed runs from 1570 to 1610 us with trim and coast and turning circles at full lock (R from v over yaw rate) and side video.

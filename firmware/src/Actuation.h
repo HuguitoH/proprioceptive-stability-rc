@@ -6,10 +6,10 @@
 
 #include "drive_command.h"
 
-// Attaches both outputs with their measured limits, holds them at centre and
-// neutral, and waits for the ESC to arm. Call once in setup(), before the
-// control task starts.
-void actuationInit();
+// Attaches both outputs with their measured limits and configured PWM
+// resolution, holds them at centre and neutral, and waits for the ESC to arm.
+// Returns false if either output did not accept the configured timer width.
+bool actuationInit();
 
 // Only the control task calls this (single writer).
 void actuationWrite(const core::ActuatorCommand& command);

@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <algorithm>
+#include <esp_task_wdt.h>
 
 #include "Actuation.h"
 #include "ImuReader.h"
@@ -11,6 +12,7 @@
 #include "imu_freshness.h"
 #include "HallSensor.h"
 #include "Logger.h"
+#include "throttle_interlock.h"
 
 // Car firmware, task 2.5. A control task wakes every 10 ms at fixed instants,
 // reads the receiver and Hall sensor, takes the latest IMU sample from its reader
@@ -22,8 +24,13 @@ RcChannel steeringChannel(config::kSteeringInputPin, config::kRcPulseMinUs, conf
 RcChannel throttleChannel(config::kThrottleInputPin, config::kRcPulseMinUs, config::kRcPulseMaxUs);
 HallSensor hallSensor(config::kHallPin, config::kHallDebounceUs);
 
-constexpr core::ChannelLimits kSteeringLimits{config::kServoMinUs, config::kServoMaxUs, config::kSteeringCentreUs};
-constexpr core::ChannelLimits kThrottleLimits{config::kEscMinUs, config::kEscMaxUs, config::kEscNeutralUs};
+constexpr core::ChannelLimits kSteeringLimits{config::kServoMinUs,
+                                              config::kServoMaxUs,
+                                              config::kSteeringCentreUs};
+
+constexpr core::ChannelLimits kThrottleLimits{config::kThrottleReverseCapUs,
+                                              config::kThrottleForwardCapUs,
+                                              config::kEscNeutralUs};
 
 struct ControlStatus {
   uint32_t minPeriodUs = UINT32_MAX;
@@ -46,6 +53,13 @@ void controlTask(void*) {
   uint32_t previousStartUs = 0;
   uint32_t cycle = 0;
   bool hasPreviousStart = false;
+  core::ThrottleInterlock throttleInterlock{config::kEscNeutralUs};
+  const esp_err_t watchdogAddResult = esp_task_wdt_add(nullptr);
+  bool watchdogSubscribed = watchdogAddResult == ESP_OK;
+  if (!watchdogSubscribed) {
+    Serial.printf("WARNING: control task watchdog subscription failed (%d).\n",
+                  static_cast<int>(watchdogAddResult));
+  }
 
   for (;;) {
     vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(config::kControlPeriodMs));
@@ -65,7 +79,10 @@ void controlTask(void*) {
 
     // Decide
     const core::RcInput input{steering.widthUs, throttle.widthUs, linkUp};
-    const auto command = core::decideCommand(input, kSteeringLimits, kThrottleLimits);
+    const auto decided = core::decideCommand(input, kSteeringLimits, kThrottleLimits,
+                                             config::kThrottleNeutralDeadbandUs);
+    const core::ActuatorCommand command{
+        decided.steeringUs, throttleInterlock.apply(linkUp, decided.throttleUs)};
     const float driveshaftRevPerS = core::driveshaftRevPerS(hallTiming, config::kHallTimeoutUs);
 
     // Act
@@ -97,6 +114,18 @@ void controlTask(void*) {
     previousStartUs = nowUs;
     hasPreviousStart = true;
     ++cycle;
+
+    // Feed only after the complete cycle, including Act, has finished.
+    if (watchdogSubscribed) {
+      esp_task_wdt_reset();
+    }
+
+#ifdef WATCHDOG_SELF_TEST
+    // Bench only: hang with whatever throttle is applied, to prove the reset stops the motor.
+    if (cycle == 2000) {
+      for (;;) {}
+    }
+#endif
   }
 }
 
@@ -155,13 +184,30 @@ void setup() {
   throttleChannel.begin();
   hallSensor.begin();
   // IMU calibration is already running during ESC arming; control starts afterward.
-  actuationInit();
+  if (!actuationInit()) {
+    Serial.println("Actuation initialization failed; ESC arming and control startup halted.");
+    while (true) {
+      delay(1000);
+    }
+  }
 
   if (loggerBegin()) {
     Serial.printf("Logging to %s\n", loggerFileName());
   } else {
     Serial.println("WARNING: SD card not available, nothing is being recorded.");
   }
+
+  // The core starts the task watchdog at boot (5 s, watching core 0's idle task).
+  // Reconfiguring it in place returned ESP_OK but measured about 7.3 s, so rebuild
+  // it. Core 0's idle task stays out: an SD stall can last longer than 1 s.
+  const esp_err_t idleRemoved = esp_task_wdt_delete(xTaskGetIdleTaskHandleForCPU(0));
+  Serial.printf("WDT delete idle0: %d\n",
+                static_cast<int>(idleRemoved));
+  const esp_err_t watchdogStopped = esp_task_wdt_deinit();
+  Serial.printf("WDT deinit: %d\n", static_cast<int>(watchdogStopped));
+  const esp_err_t watchdogStarted =
+      esp_task_wdt_init(config::kControlWatchdogTimeoutS, true);
+  Serial.printf("WDT init: %d\n", static_cast<int>(watchdogStarted));
 
   const BaseType_t taskCreated = xTaskCreatePinnedToCore(
       controlTask, "control", config::kControlTaskStackBytes, nullptr,
