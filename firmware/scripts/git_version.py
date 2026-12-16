@@ -12,7 +12,9 @@ def git(*args):
 
 
 commit = git("rev-parse", "--short", "HEAD")
-status = git("status", "--porcelain")
-version = "unknown" if commit is None else commit + ("-dirty" if status else "")
+# If Git cannot verify cleanliness, mark the build dirty rather than claiming a clean tree.
+is_dirty = git("status", "--porcelain", "--untracked-files=no") != ""
+version = "unknown" if commit is None else commit + ("-dirty" if is_dirty else "")
+print(f"Firmware version: {version}")
 
 env.Append(CPPDEFINES=[("FIRMWARE_VERSION", env.StringifyMacro(version))])
