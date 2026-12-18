@@ -25,7 +25,7 @@ CLUSTERS_PER_DECADE = 20
 MIN_CLUSTERS = 9                 # fewer independent clusters than this gives a very loose estimate
 GYRO_AXES = ("gx", "gy", "gz")
 
-DEFAULT_FIGURE = Path("docs/figures/allan_gyro.png")
+DEFAULT_FIGURE = Path("docs/figures/allan/allan_gyro.png")
 
 
 @dataclass(frozen=True)

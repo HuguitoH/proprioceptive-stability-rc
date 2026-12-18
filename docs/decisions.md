@@ -198,7 +198,7 @@ No colour repeats inside a group.
 
 **Consequences.** The car must stay still for about 5 s after power-on. Beyond 5 s the Allan curve improves the estimate by less than 0.002 deg/s, which is below the thermal drift of the first 20–30 min, so a longer window buys nothing. Bias drift with temperature is not tracked (re-calibration at standstill is future work). The window length goes into config.h when the IMU joins the control task (step 4).
 
-**Evidence.** Allan deviation of night 1 and night 2 in [docs/figures/allan_gyro.png](figures/allan_gyro.png) and [docs/figures/allan_gyro_night2.png](figures/allan_gyro_night2.png), from `data/raw/2026-12-11_imu_allan/` and `data/raw/2026-12-12_imu_allan/` (task 3.2, #14).
+**Evidence.** Allan deviation of night 1 and night 2 in [docs/figures/allan/allan_gyro.png](figures/allan/allan_gyro.png) and [docs/figures/allan/allan_gyro_night2.png](figures/allan/allan_gyro_night2.png), from `data/raw/2026-12-11_imu_allan/` and `data/raw/2026-12-12_imu_allan/` (task 3.2, #14).
 
 ## D23 · Steering servo replaced by a DS3218-class servo (2026-12-13) · hardware
 

@@ -73,4 +73,4 @@ CH1 signal, 16 Nov 2026: 3.3 V logic, 16.0 ms period, 1000 / 1503 / 2031 us for 
 and no frame lost in ten minutes at 5 m. See [issue #9](https://github.com/HuguitoH/proprioceptive-stability-rc/issues/9)
 and the figure below.
 
-![Receiver CH1 signal](../../../docs/figures/receiver_signal.png)
+![Receiver CH1 signal](../../../docs/figures/receiver/receiver_signal.png)
