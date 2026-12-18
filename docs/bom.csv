@@ -1,8 +1,7 @@
 item,category,qty,pack_price_eur,units_per_pack,units_on_car,source,role,note
 Jamara Dakar 1:10 EP NiMH desert buggy (ref. 053290),car,1,,1,1,Jamara,"Platform with 4WD chassis, slipper clutch and oil shocks",owned before the project
-ESC 40 A waterproof (in the Dakar kit),car,1,,1,1,Jamara,"Motor speed control, its BEC powers the receiver and servo",Included with the car
-"Motor Venti 550, 270 W (in the Dakar kit)",car,1,,1,1,Jamara,Traction,Included with the car
-Steering servo 4.5 kg waterproof (in the Dakar kit),car,1,,1,1,Jamara,Steering,Included with the car
+"ESC WP-1040 brushed 40 A waterproof, Jamara art. 08 1468 (in the Dakar kit)",car,1,,1,1,Jamara,"Motor speed control, its BEC powers the receiver and servo",Included with the car. Learns neutral at power-up"Motor Venti 550, 270 W (in the Dakar kit)",car,1,,1,1,Jamara,Traction,Included with the car
+Steering servo 4.5 kg waterproof (in the Dakar kit),spare,1,,1,0,Jamara,Steering (replaced),Replaced by the DS3218 (D23) and kept as a spare
 2.4 GHz transmitter and CCX receiver (in the Dakar kit),car,1,,1,1,Jamara,Pilot input with 2 usable channels,Included with the car
 "NiMH 7.2 V 4200 mAh, Tamiya",car,1,,1,1,,Electronics battery (300 g),owned before the project
 ESP32-S3 DevKitC-1 N16R8 (diymore),car,1,20.98,2,1,Amazon.es,"Main controller, second board kept as a spare",
@@ -16,11 +15,11 @@ Electrolytic capacitors 1000 uF 16 V (GTIWUNG),car,1,6.99,30,1,Amazon.es,Bulk ca
 "Zeee NiMH 7.2 V 5000 mAh, Tamiya",car,1,30.99,1,1,Amazon.es,Traction battery (423 g),
 "Tamiya male/female leads 14 AWG (YIXISI), pairs",car,1,8.59,2,1,Amazon.es,Electronics battery pigtail,
 Inline mini blade fuse holder,car,1,6.99,2,1,Amazon.es,Fuse on the electronics battery line,
-Mini blade fuse kit 2-40 A (JOREST),car,1,8.99,100,1,Amazon.es,2 A fuse for the electronics line,
+Mini blade fuse kit 2-40 A (JOREST),car,1,8.99,100,1,Amazon.es,3 A fuse for the electronics line (D17),
 Rocker switch SPST (CABLEPELADO),car,1,4.81,1,1,Amazon.es,Electronics power switch,
 Double-sided perfboard (RUNCCI-YUN kit),car,1,10.98,19,1,Amazon.es,Power distribution and signal board,Kit also includes headers and terminals
 "M3 nylon spacers, screws and nuts",car,1,8.98,260,,Amazon.es,Mounting the perfboard and the deck,Units on car to be counted at assembly
-"Carbon film resistor kit 1/4 W, 50 values",consumable,1,10.99,,,Amazon.es,22 kOhm Hall pull-down and 1k/2k receiver divider if needed,
+"Carbon film resistor kit 1/4 W, 50 values",consumable,1,10.99,,,Amazon.es,10 kOhm Hall pull-up and 1 kOhm series resistor (D19),
 "Silicone wire 24 AWG, 8 colours (LightingWill)",consumable,1,20.99,,,Amazon.es,Signal wiring,
 Silicone wire 18 AWG (QWORK),consumable,1,19.00,,,Amazon.es,Power wiring,"Price from memory (18-20 EUR), listing no longer available"
 Heat shrink tubing kit (Arnocanali),consumable,1,7.74,,,Amazon.es,Insulating joints,
@@ -41,3 +40,4 @@ Protractor 180 degrees (MP PL041),tool,1,0.80,1,0,Local shop,Steering angle vs p
 Aluminium ruler 30 cm (MP PA003),tool,1,1.00,1,0,Local shop,Straight edge against the wheel for steering lines,
 Velcro cable straps (2 pack),car,1,1.20,2,0,Local shop,Battery and cable straps,Too weak for the battery and too wide for cable bundles (see D13)
 Self-adhesive velcro (2 pack),car,1,1.20,2,1,Local shop,Receiver mount,
+"Steering servo DS3218-class, 19 kg·cm, metal gears, 25T",car,1,13.99,1,1,Amazon.es,Steering,Fitted 13 Dec (D23)
