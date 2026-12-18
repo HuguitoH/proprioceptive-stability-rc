@@ -178,7 +178,7 @@ Area: hardware, firmware, process.
 
 No colour repeats inside a group.
 
-**Consequences.** The Zeee voltage moves from GPIO 7 (D12) to GPIO 8, still on ADC1. config.h changes in the first 2.5 pull request. The layout is in docs/plans/perfboard.html.
+**Consequences.** The Zeee voltage moves from GPIO 7 (D12) to GPIO 8, still on ADC1. config.h changes in the first 2.5 pull request.
 
 ## D21 · Link loss judged on both receiver channels (2026-12-11) · firmware
 
