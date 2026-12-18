@@ -103,6 +103,8 @@ Area: hardware, firmware, process.
 
 **Consequences.** With the resistor at the tap, a chafed wire cannot short the battery. Pin superseded by D20.
 
+**Evidence.** Calibrated against a multimeter at two battery voltages. After the second point the factor in the firmware changed from 4.396 to 4.161 on 14 Dec, which is why the log headers of that morning and of later sessions differ.
+
 ## D13 · Electronics battery held with cable ties (2026-12-06) · hardware
 
 **Context.** Velcro cable straps were tried and the battery moved and fell off.
