@@ -27,10 +27,12 @@ The vehicle is a Jamara 1:10 buggy with an ESP32-S3, an MPU6050 IMU and a Hall-e
 
 ```bash
 cd firmware
-cp include/secrets.example.h include/secrets.h   # then set your own WiFi password
 pio test -e native            # unit tests on the laptop
 pio run -e esp32s3 -t upload  # build and flash the car
 ```
+
+Only the brownout probe uses WiFi. To build it, copy `include/secrets.example.h`
+to `include/secrets.h` and set your own password.
 
 **Python** ([uv](https://docs.astral.sh/uv/)):
 

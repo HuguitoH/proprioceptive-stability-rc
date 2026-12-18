@@ -158,7 +158,4 @@ constexpr uint32_t kGyroCalibrationSamples = 500;
 // counts) does.
 constexpr uint32_t kGyroStillnessMaxStdCounts = 15;
 
-// - Telemetry
-constexpr int kTelemetryPort = 8080;
-
 }  // namespace config
