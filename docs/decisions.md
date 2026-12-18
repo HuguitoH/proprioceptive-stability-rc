@@ -180,6 +180,8 @@ No colour repeats inside a group.
 
 **Consequences.** The Zeee voltage moves from GPIO 7 (D12) to GPIO 8, still on ADC1. config.h changes in the first 2.5 pull request.
 
+**Evidence.** Perfboard connections in [docs/plans/perfboard-from-above.svg](plans/perfboard-from-above.svg) and [docs/plans/perfboard-from-below.svg](plans/perfboard-from-below.svg).
+
 ## D21 · Link loss judged on both receiver channels (2026-12-11) · firmware
 
 **Context.** D7 assumed the receiver stops sending pulses when the link drops. rc_passthrough showed that this holds for CH1 only. CH2 keeps arriving every 16 ms at a failsafe width of about 1504 us, while the measured throttle neutral is 1462 to 1467 us.
@@ -196,13 +198,17 @@ No colour repeats inside a group.
 
 **Consequences.** The car must stay still for about 5 s after power-on. Beyond 5 s the Allan curve improves the estimate by less than 0.002 deg/s, which is below the thermal drift of the first 20–30 min, so a longer window buys nothing. Bias drift with temperature is not tracked (re-calibration at standstill is future work). The window length goes into config.h when the IMU joins the control task (step 4).
 
+**Evidence.** Allan deviation of night 1 and night 2 in [docs/figures/allan_gyro.png](figures/allan_gyro.png) and [docs/figures/allan_gyro_night2.png](figures/allan_gyro_night2.png), from `data/raw/2026-12-11_imu_allan/` and `data/raw/2026-12-12_imu_allan/` (task 3.2, #14).
+
 ## D23 · Steering servo replaced by a DS3218-class servo (2026-12-13) · hardware
 
 **Context.** The stock Jamara servo (4.5 kg·cm nominal, about four years of use) stalled short of the commanded position and buzzed. With a 20 mm horn it delivers about 2.3 kgf at the link. Measured at the right wheel, approaching 1509 us from 999 and from 2026 (task 3.4): about 18 deg of hysteresis with the rusty bellcrank, and about 9.5 deg after cleaning and oiling it.
 
 **Decision.** Replace it with a DS3218-class digital servo (19 kg·cm at 5 V, metal gears, 25T, 13.99 EUR) before the 16 Dec session, so that all the calibration and test data come from the final hardware (no hardware changes after M4). Same 20 mm horn radius, so the steering geometry is unchanged.
 
-**Consequences.** The steering now holds its position firmly and reaches the centre from the 999 side (0.0 and −0.1 deg). From the 2026 side it still stops about 8 deg short (−8.4 and −7.9 deg). The servo no longer stalls, so the remaining band is attributed to play accumulated along the linkage to the right wheel (ball joints, bushings, wheel play). Fixing it means new ball joints and bushings, which is left for a later version of the car. The pulse limits 999 and 2026 and the centre 1509 were checked with the new servo and kept. Under a hand-held stall the BEC (WP-1040, 5 V 2 A) stayed at 5.05 V with no reset of the ESC or the ESP32. The old servo is kept as a spare. The left wheel, closer to the servo, shows less: −0.1 and −0.6 deg from 999, −5.6 and −5.4 deg from 2026, about 5 deg. The play grows along the linkage away from the servo, as predicted before the measurement. The mean over both wheels, which is what the bicycle model sees, is about 6.5 deg on the bench.
+**Consequences.** The steering now holds its position firmly and reaches the centre from the 999 side (0.0 and −0.1 deg). From the 2026 side it still stops about 8 deg short (−8.4 and −7.9 deg). The servo no longer stalls, so the remaining band is attributed to play accumulated along the linkage to the right wheel (ball joints, bushings, wheel play). Fixing it means new ball joints and bushings, which is left for a later version of the car. The pulse limits 999 and 2026 and the centre 1509 were checked with the new servo and kept. Limit 2026 superseded by D27. Under a hand-held stall the BEC (WP-1040, 5 V 2 A) stayed at 5.05 V with no reset of the ESC or the ESP32. The old servo is kept as a spare. The left wheel, closer to the servo, shows less: −0.1 and −0.6 deg from 999, −5.6 and −5.4 deg from 2026, about 5 deg. The play grows along the linkage away from the servo, as predicted before the measurement. The mean over both wheels, which is what the bicycle model sees, is about 6.5 deg on the bench.
+
+**Evidence.** Sweep photos in `data/raw/2026-12-12_steering_sweep/` and the measured angles in [data/steering/angles_10bit.csv](../data/steering/angles_10bit.csv). These were taken at the 10-bit PWM resolution (D28), so the hysteresis stands but the pulse values do not. The 14-bit sweep is in [data/steering/angles_14bit.csv](../data/steering/angles_14bit.csv).
 
 ## D24 · Serial status printing off during test runs (2026-12-14) · firmware
 
@@ -211,6 +217,8 @@ No colour repeats inside a group.
 **Decision.** Status printing is controlled by kStatusPrintIntervalMs and is off (0) for test runs. The SD log is the source of truth for every run. Printing is turned on only for bench work, accepting the occasional late start.
 
 **Consequences.** The control period holds within 9994–10006 us with the logger, the Hall sensor and the battery ADC all running. The battery stays at 10 Hz on core 0. A first conclusion that the ADC caused the late starts came from about 16 one-second windows on the monitor and was wrong. Short monitor observations are not used as evidence of timing.
+
+**Evidence.** `data/raw/2026-12-14_logger_timing/`: log_0005 (printing on, 35 late starts), log_0007 (printing off, ADC off) and log_0009 (printing off, ADC on). Index in [data/sessions.csv](../data/sessions.csv).
 
 ## D25 · IMU read in its own task (2026-12-14) · firmware
 
@@ -229,3 +237,45 @@ No colour repeats inside a group.
 | IMU after reconnecting | still failing at the end of the log, 15 s after the fault (wire moved from XDA to SDA in that time) | recovered |
 
 Control work is about 140 us per cycle again (130 to 141 us on the monitor, log_0014), against about 700 us with the read in the loop. The sample can be up to about 11 ms old when the control task takes it, which the February controller must account for together with the 4.8 ms delay of the 42 Hz gyroscope filter. The D22 calibration now runs in the reader task and overlaps the 3 s ESC arming. Because the windows are fixed blocks of 500 samples, calibration finishes 5 to 10 s after the car stops moving. Invalid bursts marked as good are still possible, as I2C has no checksum, so the analysis will drop rows that fail a plausibility check and the controller will need the same check. Why the Wire timeout does not bound the stall was not investigated, because the reader task makes it irrelevant for the control loop. A hung ESP32 is still covered only by the watchdog planned in task 2.7 (D8).
+
+**Evidence.** `data/raw/2026-12-14_bench/log_0013.csv` (read in the control task) and `log_0014.csv` (reader task). Index in [data/sessions.csv](../data/sessions.csv). Pull request #80.
+
+## D26 · Safety basics: deadband, task watchdog, throttle interlock and throttle caps (2026-12-15) · firmware
+
+**Context.** Task 2.7 asks for the car to stay safe before any controller runs. Bench work on 15 Dec found four gaps. Receiver jitter around neutral reached the ESC as small throttle commands. The task watchdog was left at the Arduino default of about 7.3 s, so a hung control task would hold the last pulse for that long. After power-up or a link loss, a trigger already pulled would drive the car at once. Speed runs needed a fixed, repeatable pulse that a hand on the trigger cannot give. The same session found the receiver plugs loose and swapped, from the failsafe value seen on the wrong channel.
+
+**Decision.** The throttle command gets a neutral deadband of 25 us, applied after the clamp. The task watchdog is rebuilt with deinit and init at about 1 s (0.87 s measured) and watches the control task. A throttle interlock holds neutral after startup and after every link loss until the trigger has been seen at neutral. Forward and reverse caps (`kThrottleForwardCapUs`, `kThrottleReverseCapUs`) limit the command, and with the cap set, full trigger sends exactly the cap, which is the fixed pulse of a speed run. The deadband and the interlock are pure functions in core with native tests.
+
+**Consequences.** Bench logs in `data/raw/2026-12-15_safety_bench/`: the watchdog test runs end with reset reason 6 (task watchdog) in log_0021, 0023, 0024, 0026 and 0027. In log_0029 the trigger is pulled in 537 rows while the command stays at neutral, across 6 link drops. The cap is a test setting, changed per run and written in the log header, so every log states the pulse it was limited to. The dead man's switch of D6 is still open in task 2.7.
+
+**Evidence.** `data/raw/2026-12-15_safety_bench/`, index in [data/sessions.csv](../data/sessions.csv). Native tests in `firmware/test/test_drive_command/` and `firmware/test/test_throttle_interlock/`. Pull request #82, task 2.7 (#11).
+
+## D27 · Right steering limit lowered from 2026 to 1950 us (2026-12-15) · hardware, firmware
+
+**Context.** With the wheels in the air at a fixed 1550 us, the wheel speed dropped by 10 to 25 % at full right lock (logs 0010 to 0018, `data/raw/2026-12-15_steering_friction/`). Oiling the steering joint did not remove it. Under drive torque the driveshaft rises and touched the Hall magnets, which were then moved. The remaining drag came from the right wheel, the inner one in a right turn, binding past about 1975 us. The steering linkage was also tightened.
+
+**Decision.** `kServoMaxUs` goes from 2026 to 1950 us. The left limit stays at 999 us, which has no contact with the stops (D23).
+
+**Consequences.** No usable lock is lost. Turning circles at 1570 us on 16 Dec gave 0.90 m to the left and 0.89 m to the right, at the old 10-bit resolution where 1950 was really about 1934 us (D28). The 14-bit sweep of 17 Dec gives a bicycle-model mean of +19.8 deg at 999 and -19.7 deg at 1950, so the lock is symmetric. Circles at 14 bits on 18 Dec gave R = v/ω of 0.88 m (left) and 0.85 m (right), against 0.83 m from the sweep and the 30 cm wheelbase. log_0015 of that session is unusable: the IMU wire came loose while the magnets were moved.
+
+**Evidence.** `data/raw/2026-12-15_steering_friction/` (friction), `data/raw/2026-12-16_room/circles/` and logs 0074 and 0075 of `data/raw/2026-12-18_room_14bit/` (circles), [data/steering/angles_14bit.csv](../data/steering/angles_14bit.csv) (sweep). Pull request #82.
+
+## D28 · PWM outputs at 14 bits instead of the 10-bit library default (2026-12-16) · firmware
+
+**Context.** Speed runs in the room on 16 Dec grouped into three speeds whatever the commanded pulse: 1570 and 1580 us gave almost the same speed (1.08 and 1.17 m/s), and so did 1585 to 1600 us (1.96 to 2.03 m/s). ESP32Servo drives the LEDC timer at 10 bits by default, about 19.5 us per step, and rounds every width down. In the air, 1581 and 1583 us gave 2.82 and 4.37 m/s (logs 0029 and 0030, `data/raw/2026-12-16_air_pwm/`), because they fall on two different steps. The real widths in the room were 1562.5, 1582.0 and 1601.6 us. The steering servo was quantised the same way. The ESP32-S3 allows up to 14 bits, about 1.22 us per step. Two library behaviours get in the way: `attach()` resets the width to the default, and `setTimerWidth()` rescales the current pulse wrongly.
+
+**Decision.** `kPwmTimerWidthBits = 14`. `actuationInit()` sets the width after `attach()`, writes the pulse again straight away, reads the width back for the servo and the ESC, and returns false if either is not 14 bits, which halts `setup()`. The log header records the width (`# pwm timer 14 bit`). The steering probe tool does the same.
+
+**Consequences.** Verified in the air: 1570, 1575 and 1580 us gave 2.51, 3.15 and 3.46 m/s (logs 0031 to 0033). The 16 Dec room runs stay valid as measurements of the widths really sent, and `data/sessions.csv` marks them `pwm_bits = 10` so the analysis uses the real width. The speed curve, the steering sweep and the turning circles were repeated at 14 bits on 17 and 18 Dec. The ESC learns its neutral at power-up, and at 10 bits it saw 1445.3 us instead of 1462 us. That shift explains most of the speed difference between the 16 and 18 Dec runs, but not all of it, so it stays a hypothesis.
+
+**Evidence.** `data/raw/2026-12-16_air_pwm/` (logs 0029 to 0033), `data/raw/2026-12-16_room/ESC/` (10 bits) and `data/raw/2026-12-18_room_14bit/` (14 bits). Index in [data/sessions.csv](../data/sessions.csv). Pull request #82.
+
+## D29 · ESC powered last and never during flashing, after an unexplained full-throttle run (2026-12-17) · hardware, process
+
+**Context.** On 17 Dec at about 00:30, right after flashing the main firmware with the ESC powered and no transmitter on, the motor ran at full speed with the wheels in the air. It was stopped by switching the ESC off. No SD card was in, so there is no log of what the firmware commanded. The ESC had been powered without a signal for some time while the steering probe ran. Three reproductions found nothing: ESC powered last, ESC powered for 1 min without a signal before the ESP32 booted, and ESC powered during a held reset. The ESC pin is GPIO 5, which is not a strapping or UART pin. Two differences remain untested: the flash itself, during which the pin floats for about 20 s, and the USB and laptop ground.
+
+**Decision.** The ESC is never powered while the ESP32 is flashed, and it is powered last, once the firmware is sending neutral. A 10 kΩ pull-down from the ESC signal line to ground is planned, so the pin never floats during flashing, reset or power-off.
+
+**Consequences.** The cause is not confirmed and is not claimed. The power order is part of every test procedure from 17 Dec on, and no run since has repeated the fault. The pull-down is planned for January. Any repeat must be logged with the SD card in, to show whether the firmware or the ESC caused it.
+
+**Evidence.** No log of the event (no SD card). The reproduction attempts were not logged either. The power order is in the test procedure from 17 Dec on.
