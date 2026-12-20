@@ -260,7 +260,7 @@ Control work is about 140 us per cycle again (130 to 141 us on the monitor, log_
 
 **Consequences.** No usable lock is lost. Turning circles at 1570 us on 16 Dec gave 0.90 m to the left and 0.89 m to the right, at the old 10-bit resolution where 1950 was really about 1934 us (D28). The 14-bit sweep of 17 Dec gives a bicycle-model mean of +19.8 deg at 999 and -19.7 deg at 1950, so the lock is symmetric. Circles at 14 bits on 18 Dec gave R = v/ω of 0.88 m (left) and 0.85 m (right), against 0.83 m from the sweep and the 30 cm wheelbase. log_0015 of that session is unusable: the IMU wire came loose while the magnets were moved.
 
-**Evidence.** `data/raw/2026-12-15_steering_friction/` (friction), `data/raw/2026-12-16_room/circles/` and logs 0074 and 0075 of `data/raw/2026-12-18_room_14bit/` (circles), [data/steering/angles_14bit.csv](../data/steering/angles_14bit.csv) (sweep). Pull request #82.
+**Evidence.** `data/raw/2026-12-15_steering_friction/` (friction), `data/raw/2026-12-16_room/circles/` and logs 0074 and 0075 of `data/raw/2026-12-18_room_14bit/` (circles), [data/steering/angles_14bit.csv](../data/steering/angles_14bit.csv) (sweep). Photo of a Hall magnet next to the steering link in [docs/evidence/d27-magnet-near-steering-link.jpg](evidence/d27-magnet-near-steering-link.jpg). Pull request #82.
 
 ## D28 · PWM outputs at 14 bits instead of the 10-bit library default (2026-12-16) · firmware
 

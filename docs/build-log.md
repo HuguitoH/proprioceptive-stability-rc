@@ -33,7 +33,12 @@ mounting holes and checked against the wheels and the suspension.
 
 **Decisions.** D1, D4, D10, D11.
 
-**Photos.** To add: deck outline on the foam board, deck cut and fitted.
+| | |
+|---|---|
+| ![Outline of the car base traced on paper](build/2.2-deck-mockup/paper-template-car-base.jpg) | ![Components laid out on the uncut foam board](build/2.2-deck-mockup/layout-from-components.jpg) |
+| Outline of the car base, traced to size the deck | Components laid out on the foam board before cutting |
+| ![Deck cut and fitted on the body posts](build/2.2-deck-mockup/deck-fitted.jpg) | ![Final component layout on the cut deck](build/2.2-deck-mockup/final-distribution.jpg) |
+| Deck cut and fitted on the body posts | Final layout on the cut deck |
 
 ## 2.3 Power distribution and perfboard
 
@@ -51,7 +56,7 @@ against a multimeter.
 **Drawings.** [Perfboard from above](plans/perfboard-from-above.svg) and
 [from below](plans/perfboard-from-below.svg).
 
-**Photos.** To add: soldered perfboard, power path.
+![Power path on the deck: battery, fuse, switch and buck regulator](build/2.3-power-perfboard/power-path.jpg)
 
 ## 2.4 Deck fabrication and wiring
 
@@ -63,7 +68,12 @@ following the function it carries (D20).
 
 **Decisions.** D13, D14, D16, D20.
 
-**Photos.** To add: wired deck from above, car on the stand.
+| | |
+|---|---|
+| ![Wired deck seen from above](build/2.4-deck-wiring/deck-wired-top.jpg) | ![ESP32-S3 on the perfboard](build/2.4-deck-wiring/esp32-on-perfboard.jpg) |
+| Wired deck from above | ESP32-S3 on the perfboard, buck reading 5.0 V |
+
+![Under the deck: motor, ESC, IMU and steering servo](build/2.4-deck-wiring/under-deck-side.jpg)
 
 ## 2.5 Firmware core
 
