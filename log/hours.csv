@@ -4,6 +4,7 @@ date,task_id,hours,note
 2026-10-21,9.7,1.0,Zotero bibliography setup.
 2026-10-21,2.6,1.5,Public repository with native tests and CI.
 2026-10-21,1.2,1.0,GitHub sync of the plan.
+2026-10-21,M0,0,Supervisor confirmed that no ethics application is needed (D32).
 2026-10-24,2.1,1.5,Shopping basket review.
 2026-10-24,2.5,2.0,Receiver signal and driveshaft ratio measurements with ADC and pilot-input design.
 2026-10-24,2.7,1.0,Receiver and ESC fail-safe bench tests and failure-chain analysis.
@@ -46,8 +47,12 @@ date,task_id,hours,note
 2026-12-11,3.2,1.5,MPU6050 driver and IMU logger with sample sequence and error counters and two validation captures (no lost samples and bias repeatable).
 2026-12-11,3.2,1.0,Allan deviation script with tests and night 1 analysis and the rebase of the PR onto the merged logger.
 2026-12-11,2.5,1.4,Drive command decision with native tests and actuation in microseconds and the control task driving the servo and ESC with link-loss stop verified.
+2026-12-11,3.4,0.9,First steering measurement attempts with a protractor and paper and then a pointer fixed to the wheel.
 2026-12-12,1.2,0.6,Branch clean-up and comments and D22 and the replan rebase with failing planner tests traced to the poster date.
 2026-12-12,3.2,0.4,Night 2 analysis and repeatability table and issue close-out.
+2026-12-12,3.4,2.8,Steering probe tool and photo angle script with tests and the first sweep and the diagnosis of 17 deg of hysteresis.
+2026-12-12,3.4,2.0,Bellcrank cleaned and oiled with before and after measurement and play test and servo choice.
+2026-12-13,3.4,3.5,Servo replaced and centred with limits and BEC stall test and hysteresis measured on both wheels and D23.
 2026-12-14,2.5,5.0,Hall speed from a full driveshaft turn and battery voltage at 10 Hz and the SD logger on core 0 and timing experiments that traced late starts to serial printing (D24).
 2026-12-14,2.6,0.5,Native test suites for driveshaft speed and battery and log line format.
 2026-12-14,1.2,0.7,Pull requests and issue comments and D24 and day close-out.
@@ -62,3 +67,13 @@ date,task_id,hours,note
 2026-12-16,2.5,0.75,PWM quantisation traced to the 10-bit ESP32Servo timer and fixed at 14 bits with the attach order and width check and verified in logs 0031 to 0033 (D28).
 2026-12-16,1.2,0.25,Fixes split into commits and the version hash made to ignore untracked files and the pull request.
 2026-12-16,3.5,2.5,Fixed pulse speed runs from 1570 to 1610 us with trim and coast and turning circles at full lock (R from v over yaw rate) and side video.
+2026-12-17,2.7,1.0,Full-throttle run after flashing with the ESC powered and three failed reproductions and the power order rule (D29).
+2026-12-17,3.1,0.5,Gyroscope against three full turns each way by hand and one turn in motion (log 0039).
+2026-12-17,3.3,0.5,Vibration logs on the stand from 1570 to 1600 us (logs 0041 to 0044).
+2026-12-17,3.4,2.0,Stepwise steering sweep at 14 bits on both wheels with photos and angles and hysteresis.
+2026-12-18,3.5,3.0,Room session at 14 bits with speed runs from 1555 to 1610 us and turning circles at full lock (logs 0046 to 0075).
+2026-12-18,1.2,0.75,Repository audit started (structure and data index and raw logs by session).
+2026-12-20,1.2,2.0,Repository audit with decisions D26 to D29 and build log and photos without metadata and dead firmware code removed (#83).
+2026-12-20,7.3,1.25,Log reader from the header and log checker with tests (#84).
+2026-12-20,1.2,0.5,Build photos cropped and linked in the build log.
+2026-12-20,1.2,1.5,December replan with the controller after the poster and the steering and speed tasks and D30 to D32.

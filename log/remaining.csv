@@ -17,3 +17,9 @@ date,task_id,remaining_hours,note
 2026-12-14,2.5,0,Control outputs and Hall and battery and SD logger and IMU with the bias calibration done. Nothing left.
 2026-12-14,2.6,0,CI and speed estimation and gyroscope bias covered by tests. Nothing left.
 2026-12-15,2.7,3,Link-loss stop and stop time and watchdog and neutral deadband and throttle interlock done. Speed limit from the hallway test and the dead man through the fixed-pulse mode and D26 left.
+2026-12-20,2.7,3,Speed limit (caps) and link-loss stop and watchdog and interlock done. Dead man's switch on the trigger left.
+2026-12-20,3.1,3,Encoder and gyroscope data collected (16 and 17 Dec). Analysis scripts and figures left.
+2026-12-20,3.3,2,Stand data at 1570 to 1600 us collected (17 Dec). Spectrum analysis and filter justification left.
+2026-12-20,3.4,2,Sweep at 14 bit measured (60 photos and angles). Analysis script and figure and the steering-map pull request left.
+2026-12-20,3.5,3,Speed runs and circles at 14 bit collected (18 Dec). Analysis scripts and figures left.
+2026-12-20,7.3,6,Log reader and checker with tests done (#84). Metrics and statistical tests left.
