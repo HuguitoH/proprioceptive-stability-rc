@@ -1,10 +1,32 @@
 # Analysis
 
-Pipeline that turns the logged runs into the metrics of the study: RMSE and
-peak of the yaw-rate error, the FMVSS 126 yaw-rate ratio, the maximum speed
-in the double lane change, and the Mann–Whitney U test with Cliff's delta.
+Scripts that turn the logged data into the numbers and figures of the study.
+They read from `data/` and never edit the raw files, so every figure can be
+regenerated from the dataset. Raw values are kept in the data and converted
+here, so a wrong constant is fixed by editing code, not data.
 
-It reads only from `data/` and never edits the raw logs, so every figure in
-the dissertation can be regenerated from the published dataset.
+## Shared modules
 
-Built in work package 7 of the plan.
+| Module | What it holds |
+|---|---|
+| `car_log.py` | Reads one car log. Sensor scales, limits and the PWM resolution come from the log header, with the values of their time for older logs |
+| `vehicle.py` | Measured parameters of the car (distance per Hall pulse, wheelbase, track), each with how it was measured |
+
+## Commands
+
+| Command | Task | What it does |
+|---|---|---|
+| `uv run check-log <logs>` | all | Integrity of each car log and a summary of every fixed-pulse run |
+| `uv run check-imu-log <capture> [--extract <csv>]` | 3.2 | Checks a serial capture from the IMU logger and extracts the longest clean run |
+| `uv run allan-deviation <csv>` | 3.2 | Allan deviation of the gyroscope from a static capture |
+| `uv run receiver-signal extract <log>` / `plot` | 2.5 | Receiver pulse dumps from the bench probe |
+
+Figures go to `docs/figures/<topic>/`.
+
+## Planned
+
+- Encoder and gyroscope checks (3.1), vibration spectrum (3.3), steering map
+  (3.4), speed curve and turning radius (3.5), selected through `data/sessions.csv`.
+- The metrics of the study (work package 7): RMSE and peak of the yaw-rate
+  error, the FMVSS 126 yaw-rate ratio, the maximum speed in the double lane
+  change, and the Mann–Whitney U test with Cliff's delta.
