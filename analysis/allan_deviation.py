@@ -1,8 +1,8 @@
 """Allan deviation of the gyroscope from a static imu_logger capture (task 3.2).
 
-        uv run allan-deviation data/raw/night1.csv
+        uv run allan-deviation data/raw/2026-12-11_imu_allan/night1.csv
 
-The input is the clean CSV written by check_imu_log.py --extract. Raw counts are kept
+The input is the clean CSV written by check-imu-log --extract. Raw counts are kept
 in the data and converted here, so a wrong scale is fixed by editing code, not data.
 
 Reading the plot: a slope of -1/2 is white noise, and its value at tau = 1 s is the
@@ -104,7 +104,7 @@ def plot(curves: dict[str, tuple[np.ndarray, np.ndarray]], hours: float, figure:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("capture", type=Path, help="clean CSV from check_imu_log.py --extract")
+    parser.add_argument("capture", type=Path, help="clean CSV from check-imu-log --extract")
     parser.add_argument("--figure", type=Path, default=DEFAULT_FIGURE)
     args = parser.parse_args(argv)
 
