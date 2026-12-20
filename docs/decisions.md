@@ -281,3 +281,38 @@ Control work is about 140 us per cycle again (130 to 141 us on the monitor, log_
 **Consequences.** The cause is not confirmed and is not claimed. The power order is part of every test procedure from 17 Dec on, and no run since has repeated the fault. The pull-down is planned for January. Any repeat must be logged with the SD card in, to show whether the firmware or the ESC caused it.
 
 **Evidence.** No log of the event (no SD card). The reproduction attempts were not logged either. The power order is in the test procedure from 17 Dec on.
+
+## D30 · WiFi telemetry removed, the SD card is the only log (2026-12-18) · firmware
+
+**Context.** The first plan streamed telemetry over WiFi (UDP) from `Communication` and `Perception`, with `kTelemetryPort` and the Adafruit MPU6050 driver. The firmware that was actually built logs every control cycle to the SD card from a task on core 0 (D24), with a header that records how the log was made. The WiFi code was never called by the control loop and was not tested. A radio transmitting next to the receiver and the IMU adds load and noise without giving anything the SD log does not already have.
+
+**Decision.** `src/Communication.*`, `src/Perception.*`, `src/CarState.h`, `lib/core/src/kinematics.h`, `test/test_core/`, `kTelemetryPort` and the Adafruit libraries are removed. The SD card is the only record of a run. `secrets.example.h` stays because `brownout_probe` still creates its own access point.
+
+**Consequences.** No live view of the data during a run. Every result comes from a log that can be read again, which is what the analysis needs. If live data is wanted later (for example for shared autonomy), it is a new decision with its own tests.
+
+**Evidence.** Pull request #83. `firmware/README.md` describes the tasks that remain.
+
+## D31 · No ground-truth camera, results checked by independent methods instead (2026-12-20) · method
+
+**Context.** The proposal planned an overhead reference camera to measure the car's real path and speed. It was never bought or set up, and calibrating it (lens, scale, sync with the log) would take weeks the plan does not have after the controller moved behind the poster. Each quantity the thesis reports can already be measured by at least two methods that do not share a sensor.
+
+**Decision.** The camera is dropped. Each result is checked against a second, independent method:
+- distance from the encoder against tape marks on the floor
+- yaw rate from the gyroscope against counted turns (3 × 360 deg each way)
+- turning radius from R = v/ω against the radius predicted by the steering sweep and the 30 cm wheelbase
+
+Uncertainty follows the GUM (Type A and Type B).
+
+**Consequences.** There is no direct measure of the path or of side slip, which is stated as a limitation. The agreement between methods (for example R = 0.85 to 0.88 m measured against 0.83 m predicted) becomes the validation evidence. Issue #12 is closed as not planned.
+
+**Evidence.** Replan of 20 Dec. Cross-check data in `data/raw/2026-12-16_room/encoder/`, `data/raw/2026-12-17_gyro/`, logs 0074 and 0075 of `data/raw/2026-12-18_room_14bit/` and `data/steering/angles_14bit.csv`.
+
+## D32 · No ethics application, only the researcher operates the car (2026-10-21) · process
+
+**Context.** CCCU requires ethical approval before any research that involves human participants, sentient animals or data not in the public domain. The supervisor confirmed on 21 Oct 2026 that without any of these no application is needed, and that ethical issues are discussed in the corresponding section of the dissertation. The project records only data from the car. Published photos are cropped, show no people and carry no metadata.
+
+**Decision.** No ethics application is made. Only the researcher drives or operates the car in any test, including the controller trials. Safety for the researcher and bystanders is handled by the test procedures (D26, D29) and discussed in the ethics and safety section of the dissertation.
+
+**Consequences.** If anyone else drives the car or gives feedback on it (for example a shared-autonomy user trial), they become human participants and approval is needed before that test. Any test in a public place needs a written risk check first.
+
+**Evidence.** Email from the supervisor, 21 Oct 2026 (kept privately). CCCU Ethics and Governance Review Application Form for taught programmes, section "Important information for applicants".
