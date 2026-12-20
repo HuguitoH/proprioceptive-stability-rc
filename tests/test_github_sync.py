@@ -52,7 +52,7 @@ def test_every_issue_label_and_milestone_exists(state):
 
 
 def test_issue_belongs_to_the_milestone_it_leads_to(project):
-    assert next_milestone(project, project.task("2.5")).id == "M1"
+    assert next_milestone(project, project.task("2.7")).id == "M1"
     assert next_milestone(project, project.task("4.1")).id == "M3"
 
 

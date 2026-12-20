@@ -71,6 +71,8 @@ def test_cycle_is_detected():
 def test_dependencies_are_respected(project):
     by_id = {t.id: t for t in project.tasks}
     for t in project.tasks:
+        if t.is_done:
+            continue  # finished work stays where it happened, overlaps included
         for p in t.after:
             assert by_id[p].ef <= t.es, f"{t.id} starts before {p} finishes"
 
@@ -83,7 +85,11 @@ def test_no_week_exceeds_its_capacity(project):
 
 def test_fixed_milestones_hold(project):
     for t in project.tasks:
-        if t.fixed_week is not None:
+        if t.fixed_week is None:
+            continue
+        if t.is_done:
+            assert t.ef <= t.fixed_week, f"{t.id} was reached late"  # history: met on time or early
+        else:
             assert t.ef == t.fixed_week
 
 
