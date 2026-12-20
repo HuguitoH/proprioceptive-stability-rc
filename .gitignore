@@ -24,3 +24,5 @@ data/processed/
 .DS_Store
 
 
+# - Photo tools: exiftool keeps the original, metadata included, next to the edited photo
+*_original

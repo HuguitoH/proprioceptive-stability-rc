@@ -5,8 +5,8 @@ seq at 1. The checker splits the file into segments at every restart and reports
 one: lost samples (gaps in seq), the sampling period, unreadable lines inside it, and
 the mean and spread of each axis for the longest segment.
 
-    python3 check_imu_log.py data/raw/device-monitor-261211-062758.log
-    python3 check_imu_log.py data/raw/device-monitor-261211-062758.log --extract data/raw/night1.csv
+    uv run check-imu-log data/raw/2026-12-11_imu_allan/serial_capture/device-monitor-261211-062758.log
+    uv run check-imu-log data/raw/2026-12-11_imu_allan/serial_capture/device-monitor-261211-062758.log --extract data/raw/2026-12-11_imu_allan/night1.csv
 
 With --extract, the longest segment is written as a plain CSV for the analysis.
 """
@@ -180,11 +180,11 @@ def print_report(path: Path, capture: Capture) -> Segment | None:
     return best
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("capture", type=Path)
     parser.add_argument("--extract", type=Path, help="write the longest segment to this CSV")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     capture = check(args.capture)
     best = print_report(args.capture, capture)

@@ -1,0 +1,116 @@
+log,date,session,task,test,pulse_us,pwm_bits,steer_us,setup,valid,notes
+2026-12-11_imu_allan/night1.csv,2026-12-11,imu_allan,3.2,allan static,,,,bench still,yes,night 1 cleaned from serial_capture/device-monitor-261211-062758.log (about 5.7 h)
+2026-12-11_imu_allan/serial_capture/device-monitor-261211-053110.log,2026-12-11,imu_allan,3.2,allan static,,,,bench still,no,false start (about 6 min); raw serial capture
+2026-12-11_imu_allan/serial_capture/device-monitor-261211-060050.log,2026-12-11,imu_allan,3.2,allan static,,,,bench still,no,false start (about 17 min); raw serial capture
+2026-12-11_imu_allan/serial_capture/device-monitor-261211-062758.log,2026-12-11,imu_allan,3.2,allan static,,,,bench still,raw,source of night1.csv
+2026-12-12_imu_allan/night2.csv,2026-12-12,imu_allan,3.2,allan static,,,,bench still,yes,night 2 cleaned from serial_capture/device-monitor-261212-034052.log (about 8.4 h)
+2026-12-12_imu_allan/serial_capture/device-monitor-261212-034052.log,2026-12-12,imu_allan,3.2,allan static,,,,bench still,raw,source of night2.csv
+2026-12-14_bench/log_0011.csv,2026-12-14,bench,2.5,imu task,,10,,bench,yes,old log format without imu_ok
+2026-12-14_bench/log_0012.csv,2026-12-14,bench,2.5,imu task,,10,,bench,yes,bench log
+2026-12-14_bench/log_0013.csv,2026-12-14,bench,2.5,imu task,,10,,bench,yes,D25 evidence: SDA pulled; control task froze 1.43 s (34 late cycles)
+2026-12-14_bench/log_0014.csv,2026-12-14,bench,2.5,imu task,,10,,bench,yes,D25 fix check: SDA pulled about 60 s; no late cycles
+2026-12-14_logger_timing/log_0003.csv,2026-12-14,logger_timing,2.5,logger timing,,10,,bench,yes,inferred from build time and hours log: SD logger on core 0 and late-start experiments (D24); old format without imu_ok; 155 s; divider factor 4.396
+2026-12-14_logger_timing/log_0005.csv,2026-12-14,logger_timing,2.5,logger timing,,10,,bench,yes,inferred from build time and hours log: SD logger on core 0 and late-start experiments (D24); old format without imu_ok; 356 s; divider factor 4.396
+2026-12-14_logger_timing/log_0007.csv,2026-12-14,logger_timing,2.5,logger timing,,10,,bench,yes,inferred from build time and hours log: SD logger on core 0 and late-start experiments (D24); old format without imu_ok; 336 s; divider factor 4.396
+2026-12-14_logger_timing/log_0009.csv,2026-12-14,logger_timing,2.5,logger timing,,10,,bench,yes,inferred from build time and hours log: SD logger on core 0 and late-start experiments (D24); old format without imu_ok; 330 s; divider factor 4.396
+2026-12-15_hallway/log_0001.csv,2026-12-15,hallway,3.5,speed rehearsal,1580,10,,hallway floor,yes,21.7 m; possibly more than one run; only 1580 reached steady speed within 4 m
+2026-12-15_hallway/log_0002.csv,2026-12-15,hallway,3.5,speed rehearsal,1580,10,,hallway floor,yes,3.7 m; only 1580 reached steady speed within 4 m
+2026-12-15_hallway/log_0003.csv,2026-12-15,hallway,3.5,speed rehearsal,1580,10,,hallway floor,yes,3.5 m; only 1580 reached steady speed within 4 m
+2026-12-15_hallway/log_0004.csv,2026-12-15,hallway,3.5,speed rehearsal,,10,,hallway floor,no,no throttle; aborted; only 1580 reached steady speed within 4 m
+2026-12-15_hallway/log_0005.csv,2026-12-15,hallway,3.5,speed rehearsal,1600,10,,hallway floor,yes,4.5 m; only 1580 reached steady speed within 4 m
+2026-12-15_hallway/log_0006.csv,2026-12-15,hallway,3.5,speed rehearsal,1600,10,,hallway floor,yes,4.6 m; only 1580 reached steady speed within 4 m
+2026-12-15_hallway/log_0007.csv,2026-12-15,hallway,3.5,speed rehearsal,1620,10,,hallway floor,yes,4.6 m; only 1580 reached steady speed within 4 m
+2026-12-15_hallway/log_0008.csv,2026-12-15,hallway,3.5,speed rehearsal,1620,10,,hallway floor,yes,5.2 m; only 1580 reached steady speed within 4 m
+2026-12-15_safety_bench/log_0015.csv,2026-12-15,safety_bench,2.7,receiver check,,10,,bench wheels up,no,link lost in every row; receiver plugs loose or swapped (found from the failsafe value)
+2026-12-15_safety_bench/log_0018.csv,2026-12-15,safety_bench,2.7,deadband and link,,10,,bench wheels up,yes,inferred from log: throttle through near neutral and one link drop
+2026-12-15_safety_bench/log_0020.csv,2026-12-15,safety_bench,2.7,deadband and link,,10,,bench wheels up,yes,inferred from log: throttle up to 1562 and one link drop
+2026-12-15_safety_bench/log_0021.csv,2026-12-15,safety_bench,2.7,task watchdog,,10,,bench wheels up,yes,reset reason 6 (task watchdog); inferred watchdog test
+2026-12-15_safety_bench/log_0022.csv,2026-12-15,safety_bench,2.7,task watchdog,,10,,bench wheels up,yes,reset reason 1; inferred watchdog test run
+2026-12-15_safety_bench/log_0023.csv,2026-12-15,safety_bench,2.7,task watchdog,,10,,bench wheels up,yes,reset reason 6 (task watchdog); full throttle travel
+2026-12-15_safety_bench/log_0024.csv,2026-12-15,safety_bench,2.7,task watchdog,,10,,bench wheels up,yes,reset reason 6 (task watchdog); one link drop
+2026-12-15_safety_bench/log_0025.csv,2026-12-15,safety_bench,2.7,task watchdog,,10,,bench wheels up,yes,reset reason 1; no link
+2026-12-15_safety_bench/log_0026.csv,2026-12-15,safety_bench,2.7,task watchdog,,10,,bench wheels up,yes,reset reason 6 (task watchdog); no link
+2026-12-15_safety_bench/log_0027.csv,2026-12-15,safety_bench,2.7,task watchdog,,10,,bench wheels up,yes,reset reason 6 (task watchdog); no link
+2026-12-15_safety_bench/log_0028.csv,2026-12-15,safety_bench,2.7,link loss,,10,,bench wheels up,yes,inferred from log: 4 link drops
+2026-12-15_safety_bench/log_0029.csv,2026-12-15,safety_bench,2.7,throttle interlock,,10,,bench wheels up,yes,D26 evidence: 537 rows with trigger pulled but command held at neutral; 6 link drops
+2026-12-15_steering_friction/log_0009.csv,2026-12-15,steering_friction,3.4,steering friction,1550,10,999-2026,stand wheels up,yes,D27 evidence: wheel speed against steering lock
+2026-12-15_steering_friction/log_0010.csv,2026-12-15,steering_friction,3.4,steering friction,1550,10,999-2026,stand wheels up,yes,D27 evidence: wheel speed against steering lock
+2026-12-15_steering_friction/log_0011.csv,2026-12-15,steering_friction,3.4,steering friction,1550,10,999-2026,stand wheels up,yes,D27 evidence: wheel speed against steering lock
+2026-12-15_steering_friction/log_0012.csv,2026-12-15,steering_friction,3.4,steering friction,1550,10,999-2026,stand wheels up,yes,D27 evidence: wheel speed against steering lock
+2026-12-15_steering_friction/log_0013.csv,2026-12-15,steering_friction,3.4,steering friction,1550,10,999-2026,stand wheels up,yes,D27 evidence: wheel speed against steering lock
+2026-12-15_steering_friction/log_0014.csv,2026-12-15,steering_friction,3.4,steering friction,1550,10,999-2026,stand wheels up,yes,D27 evidence: wheel speed against steering lock
+2026-12-15_steering_friction/log_0015.csv,2026-12-15,steering_friction,3.4,steering friction,1550,10,999-2026,stand wheels up,no,IMU dead in every row (wire loose after moving the magnets)
+2026-12-15_steering_friction/log_0016.csv,2026-12-15,steering_friction,3.4,steering friction,1550,10,999-2026,stand wheels up,yes,D27 evidence: wheel speed against steering lock
+2026-12-15_steering_friction/log_0018.csv,2026-12-15,steering_friction,3.4,steering friction,1550,10,999-2026,stand wheels up,yes,D27 evidence: wheel speed against steering lock
+2026-12-16_air_pwm/log_0029.csv,2026-12-16,air_pwm,3.5,pwm quantisation,1581,10,,stand wheels up,yes,D28 evidence: 2.82 m/s
+2026-12-16_air_pwm/log_0030.csv,2026-12-16,air_pwm,3.5,pwm quantisation,1583,10,,stand wheels up,yes,D28 evidence: 4.37 m/s
+2026-12-16_air_pwm/log_0031.csv,2026-12-16,air_pwm,3.5,pwm fix check,1570,14,,stand wheels up,yes,D28 fix verified: 2.51 m/s
+2026-12-16_air_pwm/log_0032.csv,2026-12-16,air_pwm,3.5,pwm fix check,1575,14,,stand wheels up,yes,D28 fix verified: 3.15 m/s
+2026-12-16_air_pwm/log_0033.csv,2026-12-16,air_pwm,3.5,pwm fix check,1580,14,,stand wheels up,yes,D28 fix verified: 3.46 m/s
+2026-12-16_room/ESC/log_0001.csv,2026-12-16,room,3.5,speed run,1570,10,,room floor,yes,trim 0; run 1
+2026-12-16_room/ESC/log_0002.csv,2026-12-16,room,3.5,speed run,1570,10,,room floor,yes,trim 0; run 2
+2026-12-16_room/ESC/log_0003.csv,2026-12-16,room,3.5,speed run,1570,10,,room floor,yes,trim 0; run 3
+2026-12-16_room/ESC/log_0004.csv,2026-12-16,room,3.5,speed run,1570,10,,room floor,yes,trim 1; run 1
+2026-12-16_room/ESC/log_0005.csv,2026-12-16,room,3.5,speed run,1570,10,,room floor,yes,trim 1; run 2
+2026-12-16_room/ESC/log_0006.csv,2026-12-16,room,3.5,speed run,1570,10,,room floor,yes,trim 1; run 3
+2026-12-16_room/ESC/log_0007.csv,2026-12-16,room,3.5,speed run,1580,10,,room floor,yes,run 1
+2026-12-16_room/ESC/log_0008.csv,2026-12-16,room,3.5,speed run,1580,10,,room floor,yes,run 2
+2026-12-16_room/ESC/log_0009.csv,2026-12-16,room,3.5,speed run,1580,10,,room floor,yes,run 3
+2026-12-16_room/ESC/log_0010.csv,2026-12-16,room,3.5,speed run,1590,10,,room floor,yes,run 1
+2026-12-16_room/ESC/log_0011.csv,2026-12-16,room,3.5,speed run,1590,10,,room floor,yes,run 2
+2026-12-16_room/ESC/log_0012.csv,2026-12-16,room,3.5,speed run,1590,10,,room floor,yes,run 3
+2026-12-16_room/ESC/log_0013.csv,2026-12-16,room,3.5,speed run,1600,10,,room floor,yes,run 1
+2026-12-16_room/ESC/log_0014.csv,2026-12-16,room,3.5,speed run,1600,10,,room floor,yes,run 2
+2026-12-16_room/ESC/log_0015.csv,2026-12-16,room,3.5,speed run,1600,10,,room floor,yes,run 3
+2026-12-16_room/ESC/log_0016.csv,2026-12-16,room,3.5,speed run,1600,10,,room floor,yes,run 4
+2026-12-16_room/ESC/log_0017.csv,2026-12-16,room,3.5,speed run,1585,10,,room floor,yes,run 1
+2026-12-16_room/ESC/log_0018.csv,2026-12-16,room,3.5,speed run,1585,10,,room floor,yes,run 2
+2026-12-16_room/ESC/log_0019.csv,2026-12-16,room,3.5,speed run,1585,10,,room floor,yes,run 3
+2026-12-16_room/ESC/log_0020.csv,2026-12-16,room,3.5,speed run,1595,10,,room floor,yes,run 1
+2026-12-16_room/ESC/log_0021.csv,2026-12-16,room,3.5,speed run,1595,10,,room floor,yes,run 2
+2026-12-16_room/ESC/log_0022.csv,2026-12-16,room,3.5,speed run,1595,10,,room floor,yes,run 3
+2026-12-16_room/ESC/log_0023.csv,2026-12-16,room,3.5,speed run,1610,10,,room floor,partial,run 1; still accelerating
+2026-12-16_room/ESC/log_0024.csv,2026-12-16,room,3.5,speed run,1610,10,,room floor,partial,run 2; still accelerating
+2026-12-16_room/ESC/log_0025.csv,2026-12-16,room,3.5,speed run,1610,10,,room floor,partial,run 3; still accelerating
+2026-12-16_room/ESC/log_0026.csv,2026-12-16,room,3.5,speed run,1595,10,,room floor,yes,side video; coasted to about 12.7 m
+2026-12-16_room/circles/log_0027.csv,2026-12-16,room,3.5,circle,1570,10,999,room floor,yes,full left lock
+2026-12-16_room/circles/log_0028.csv,2026-12-16,room,3.5,circle,1570,10,1950,room floor,yes,full right lock; real width about 1934 us at 10 bit
+2026-12-16_room/encoder/log_0001.csv,2026-12-16,room,3.1,encoder push,,10,1509,room floor,yes,pushed by hand over 10.10 m; 192 pulses
+2026-12-16_room/encoder/log_0002.csv,2026-12-16,room,3.1,encoder push,,10,1509,room floor,yes,pushed by hand over 10.10 m; 195 pulses
+2026-12-16_room/encoder/log_0003.csv,2026-12-16,room,3.1,encoder push,,10,1509,room floor,yes,pushed by hand over 10.10 m; 198 pulses
+2026-12-16_room/encoder/log_0004.csv,2026-12-16,room,3.1,encoder push,,10,1509,room floor,yes,pushed by hand over 10.10 m; 195 pulses
+2026-12-17_gyro/log_0039.csv,2026-12-17,gyro_turntable,3.1,gyro known turns,,14,1509,cardboard turntable,yes,3x360 each way then 90 and 180; electronics only
+2026-12-17_vibration/log_0041.csv,2026-12-17,vibration_stand,3.3,vibration,1570,14,,stand wheels up,yes,30 s neutral then full trigger; 13.5 s held
+2026-12-17_vibration/log_0042.csv,2026-12-17,vibration_stand,3.3,vibration,1580,14,,stand wheels up,yes,30 s neutral then full trigger
+2026-12-17_vibration/log_0043.csv,2026-12-17,vibration_stand,3.3,vibration,1590,14,,stand wheels up,yes,30 s neutral then full trigger
+2026-12-17_vibration/log_0044.csv,2026-12-17,vibration_stand,3.3,vibration,1600,14,,stand wheels up,yes,30 s neutral then full trigger
+2026-12-18_room_14bit/log_0046.csv,2026-12-18,room_14bit,3.5,speed run,1560,14,,room floor,assisted,does not start alone; stick-slip after steering wiggle
+2026-12-18_room_14bit/log_0047.csv,2026-12-18,room_14bit,3.5,speed run,1565,14,,room floor,yes,run 1
+2026-12-18_room_14bit/log_0048.csv,2026-12-18,room_14bit,3.5,speed run,1565,14,,room floor,yes,run 2
+2026-12-18_room_14bit/log_0049.csv,2026-12-18,room_14bit,3.5,speed run,1565,14,,room floor,yes,run 3; still accelerating
+2026-12-18_room_14bit/log_0050.csv,2026-12-18,room_14bit,3.5,speed run,1570,14,,room floor,yes,run 1
+2026-12-18_room_14bit/log_0051.csv,2026-12-18,room_14bit,3.5,speed run,1570,14,,room floor,yes,run 2
+2026-12-18_room_14bit/log_0052.csv,2026-12-18,room_14bit,3.5,speed run,1570,14,,room floor,yes,run 3
+2026-12-18_room_14bit/log_0053.csv,2026-12-18,room_14bit,3.5,speed run,1575,14,,room floor,yes,run 1
+2026-12-18_room_14bit/log_0054.csv,2026-12-18,room_14bit,3.5,speed run,1575,14,,room floor,yes,run 2
+2026-12-18_room_14bit/log_0055.csv,2026-12-18,room_14bit,3.5,speed run,1575,14,,room floor,yes,run 3
+2026-12-18_room_14bit/log_0056.csv,2026-12-18,room_14bit,3.5,speed run,1580,14,,room floor,yes,run 1
+2026-12-18_room_14bit/log_0057.csv,2026-12-18,room_14bit,3.5,speed run,1580,14,,room floor,yes,run 2
+2026-12-18_room_14bit/log_0058.csv,2026-12-18,room_14bit,3.5,speed run,1580,14,,room floor,yes,run 3
+2026-12-18_room_14bit/log_0059.csv,2026-12-18,room_14bit,3.5,speed run,1585,14,,room floor,yes,run 1; released at 8.5 m
+2026-12-18_room_14bit/log_0060.csv,2026-12-18,room_14bit,3.5,speed run,1585,14,,room floor,yes,run 2
+2026-12-18_room_14bit/log_0061.csv,2026-12-18,room_14bit,3.5,speed run,1585,14,,room floor,yes,run 3
+2026-12-18_room_14bit/log_0062.csv,2026-12-18,room_14bit,3.5,speed run,1590,14,,room floor,yes,run 1
+2026-12-18_room_14bit/log_0063.csv,2026-12-18,room_14bit,3.5,speed run,1590,14,,room floor,yes,run 2
+2026-12-18_room_14bit/log_0064.csv,2026-12-18,room_14bit,3.5,speed run,1590,14,,room floor,yes,run 3
+2026-12-18_room_14bit/log_0065.csv,2026-12-18,room_14bit,3.5,speed run,1595,14,,room floor,yes,run 1; released at 8 m; 1 late cycle
+2026-12-18_room_14bit/log_0066.csv,2026-12-18,room_14bit,3.5,speed run,1595,14,,room floor,yes,run 2; released at 8 m
+2026-12-18_room_14bit/log_0067.csv,2026-12-18,room_14bit,3.5,speed run,1595,14,,room floor,yes,run 3; released at 8 m
+2026-12-18_room_14bit/log_0068.csv,2026-12-18,room_14bit,3.5,speed run,1600,14,,room floor,yes,run 1; released at 8 m
+2026-12-18_room_14bit/log_0069.csv,2026-12-18,room_14bit,3.5,speed run,1600,14,,room floor,yes,run 2; released at 8 m
+2026-12-18_room_14bit/log_0070.csv,2026-12-18,room_14bit,3.5,speed run,1600,14,,room floor,yes,run 3; released at 8 m
+2026-12-18_room_14bit/log_0071.csv,2026-12-18,room_14bit,3.5,speed run,1610,14,,room floor,partial,released at 7 m; still accelerating
+2026-12-18_room_14bit/log_0072.csv,2026-12-18,room_14bit,3.5,speed run,1610,14,,room floor,partial,released at 7 m; still accelerating
+2026-12-18_room_14bit/log_0073.csv,2026-12-18,room_14bit,3.5,speed run,1610,14,,room floor,partial,released at 8 m; still accelerating
+2026-12-18_room_14bit/log_0074.csv,2026-12-18,room_14bit,3.5,circle,1580,14,1950,room floor,yes,full right lock; 4 turns
+2026-12-18_room_14bit/log_0075.csv,2026-12-18,room_14bit,3.5,circle,1580,14,999,room floor,yes,full left lock; 3 turns

@@ -14,6 +14,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "pillow>=13.0.0",
     "pytest>=8.0",
 ]
 
@@ -30,3 +31,4 @@ testpaths = ["tests"]
 [project.scripts]
 receiver-signal = "analysis.receiver_signal:main"
 allan-deviation = "analysis.allan_deviation:main"
+check-imu-log = "analysis.check_imu_log:main"

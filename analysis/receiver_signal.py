@@ -23,7 +23,7 @@ CENTRE_US = 1500                    # nominal pulse width with the steering whee
 
 
 DEFAULT_CSV = Path("data/bench/receiver_dumps.csv")         # raw dumps, versioned
-DEFAULT_FIGURE = Path("docs/figures/receiver_signal.png")   # regenerated from the CSV
+DEFAULT_FIGURE = Path("docs/figures/receiver/receiver_signal.png")   # regenerated from the CSV
 
 
 @dataclass(frozen=True)
