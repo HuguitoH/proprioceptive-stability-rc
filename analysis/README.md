@@ -23,7 +23,8 @@ No final number comes from a notebook. Changing a figure never recomputes a
 number, and a number is never copied by hand.
 
 A figure shows the evidence and its caption states the conclusion, so figures
-carry no title. A result of a few numbers is a table, not a figure.
+carry no title. A result of a few numbers is a table, not a figure. Poster
+figures (`--poster`) use the style of the poster mockup and read the same results.
 
 ## Shared modules
 
@@ -42,6 +43,7 @@ carry no title. A result of a few numbers is a table, not a figure.
 |---|---|---|
 | `uv run encoder-calibration <logs>` | 3.1 | Distance per Hall pulse from the push runs, with its uncertainty budget |
 | `uv run gyro-scale <log>` | 3.1 | Scale error of the yaw gyroscope from turns made by hand between marks |
+| `uv run speed-curve` | 3.5 | Steady speed against the throttle pulse from the room runs, with zones, lower bounds and a linear fit |
 | `uv run figures [topic ...] [--poster]` | all | Draws every figure whose results exist, as PDF and PNG, for the thesis or the A1 poster |
 | `uv run tables` | all | Writes the LaTeX tables in `docs/tables/` |
 | `uv run check-log <logs>` | all | Integrity of each car log and a summary of every fixed-pulse run |
@@ -54,7 +56,7 @@ Figures go to `docs/figures/<topic>/` (PDF for LaTeX, PNG for GitHub) and tables
 ## Planned
 
 - Vibration spectrum (3.3), steering map
-  (3.4), speed curve and turning radius (3.5), selected through `data/sessions.csv`.
+  (3.4), turning radius (3.5), selected through `data/sessions.csv`.
 - The metrics of the study (work package 7): RMSE and peak of the yaw-rate
   error, the FMVSS 126 yaw-rate ratio, the maximum speed in the double lane
   change, and the Mann–Whitney U test with Cliff's delta.
