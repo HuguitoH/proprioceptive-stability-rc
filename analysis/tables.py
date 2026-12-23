@@ -72,7 +72,27 @@ def gyro(r: dict) -> dict[str, str]:
                                         "tab:gyro-budget")}
 
 
-TOPICS = {"encoder": encoder, "gyro": gyro}
+def speed_curve(r: dict) -> dict[str, str]:
+    rows = []
+    for p in r["pulses"]:
+        if p["lower_bound"]:
+            value, k = f"$\\geq {p['mean_mps']:.2f}$", "--"
+        else:
+            value, k = f"${p['mean_mps']:.2f} \\pm {p['U_mps']:.2f}$", f"{p['k']:.2f}"
+        left = f" ({p['excluded']} rising)" if p["excluded"] and not p["lower_bound"] else ""
+        rows.append(f"    {p['pulse_us']} & {p['zone']} & {p['n']}{left} & {value} & {k} \\\\")
+    fit = r["fit"]
+    return {"speed_curve": "\n".join([
+        r"\begin{table}[htbp]", r"  \centering",
+        r"  \caption{Steady speed at each throttle pulse, from fixed-pulse runs on the room floor.}",
+        r"  \label{tab:speed-curve}", r"  \begin{tabular}{lllrr}", r"    \toprule",
+        r"    Pulse / µs & Zone & Runs & $v$ / m/s (95~\%) & $k$ \\", r"    \midrule", *rows, r"    \midrule",
+        f"    \\multicolumn{{5}}{{l}}{{Linear zone: $v = a\\,(p - p_0)$, $a = {1000 * fit['slope']:.1f} \\pm "
+        f"{1000 * fit['slope_U']:.1f}$~mm/s per µs, $p_0 = {fit['p0_us']:.1f} \\pm {fit['p0_U']:.1f}$~µs}} \\\\",
+        r"    \bottomrule", r"  \end{tabular}", r"\end{table}", ""])}
+
+
+TOPICS = {"encoder": encoder, "gyro": gyro, "speed_curve": speed_curve}
 
 
 def main(argv: list[str] | None = None) -> int:

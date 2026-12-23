@@ -8,9 +8,12 @@ white print, have ticks on all four sides pointing in, and label axes as
 quantity / unit (ISO 80000-1). A result of a few numbers is a table, not a
 figure (analysis.tables).
 
-Two media, the same style:
-- thesis: drawn at the printed size, so its text is 9 pt with no scaling
-- poster: the same figure, larger text and thicker lines, read from 1 to 2 m on A1
+Two media, one set of numbers:
+- thesis: the engineering style above, drawn at the printed size (9 pt text)
+- poster: the style of the poster mockup (Inter, navy and orange, light grid,
+  no box), large enough to read from 1 to 2 m on A1. The finding goes in the
+  panel heading and the line under the figure, never inside it
+Both read the same results, so the numbers never differ between them.
 
 Each figure is saved as PDF (vector, for LaTeX and the poster) and PNG (GitHub).
 """
@@ -29,6 +32,14 @@ TEXT_WIDTH_IN = 6.3     # A4 with 25 mm margins (about 160 mm). Change it if the
 INK = "black"
 GREY = "0.35"           # references and secondary lines
 LIGHT = "0.85"          # uncertainty bands
+
+# poster palette, from the A1 mockup
+NAVY = "#12264D"
+BLUE = "#1F4E9E"
+ORANGE = "#C2571A"
+POSTER_GRID = "#D5DBE5"
+POSTER_SHADE = "#E8ECF4"
+POSTER_TEXT = "#2D3748"
 
 # open and filled markers, in the order series are drawn
 MARKERS = ({"marker": "o", "mfc": "white", "mec": INK, "color": INK},
@@ -61,10 +72,15 @@ MEDIA = {
                "legend.fontsize": 7.5, "axes.linewidth": 0.6, "lines.linewidth": 0.9, "lines.markersize": 3.5,
                "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.minor.width": 0.4,
                "ytick.minor.width": 0.4},
-    "poster": {**_BASE, "font.size": 20, "axes.labelsize": 20, "xtick.labelsize": 17, "ytick.labelsize": 17,
-               "legend.fontsize": 16, "axes.linewidth": 1.2, "lines.linewidth": 2.0, "lines.markersize": 9,
-               "xtick.major.width": 1.2, "ytick.major.width": 1.2, "xtick.major.size": 7,
-               "ytick.major.size": 7, "xtick.minor.size": 4, "ytick.minor.size": 4},
+    "poster": {"font.family": "sans-serif", "font.sans-serif": ["Inter", "DejaVu Sans"], "mathtext.fontset": "dejavusans",
+               "axes.unicode_minus": True, "font.size": 20, "axes.labelsize": 21, "xtick.labelsize": 18,
+               "ytick.labelsize": 18, "legend.fontsize": 17, "axes.edgecolor": POSTER_TEXT,
+               "axes.labelcolor": "#1A202C", "xtick.color": POSTER_TEXT, "ytick.color": POSTER_TEXT,
+               "axes.linewidth": 1.2, "axes.spines.top": False, "axes.spines.right": False,
+               "axes.grid": True, "axes.grid.axis": "y", "grid.color": POSTER_GRID, "grid.linewidth": 1.2,
+               "axes.axisbelow": True, "lines.linewidth": 3.5, "lines.markersize": 11,
+               "xtick.major.size": 6, "ytick.major.size": 0, "legend.frameon": False,
+               "savefig.bbox": "tight", "savefig.pad_inches": 0.05, "pdf.fonttype": 42},
 }
 
 # width, height in inches for each medium: a thesis column, a poster panel

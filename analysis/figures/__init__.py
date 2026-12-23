@@ -13,10 +13,10 @@ import sys
 from pathlib import Path
 
 from analysis import results
-from analysis.figures import gyro
+from analysis.figures import gyro, speed_curve
 
 FIGURES_DIR = Path("docs/figures")
-TOPICS = {"gyro": gyro.draw}
+TOPICS = {"gyro": gyro.draw, "speed_curve": speed_curve.draw}
 
 
 def main(argv: list[str] | None = None) -> int:
