@@ -71,3 +71,27 @@ def test_no_results_is_an_error(tmp_path):
 def test_unknown_topic_is_rejected(tmp_path):
     with pytest.raises(SystemExit):
         main(["speed", "--results", str(tmp_path)])
+
+
+def speed_results(tmp_path):
+    runs = [{"pulse_us": p, "order": o, "speed_mps": 0.042 * (p - 1549), "accelerating": p == 1610,
+             "trace_s": [0.0, 1.0, 2.0], "trace_mps": [0.0, 0.5, 0.042 * (p - 1549)]}
+            for p in (1565, 1580, 1590, 1600, 1610) for o in (1, 2, 3)]
+    pulses = [{"pulse_us": p, "zone": "linear" if 1580 <= p <= 1600 else "transition", "n": 3,
+               "mean_mps": 0.042 * (p - 1549), "U_mps": 0.05, "k": 2.0, "lower_bound": p == 1610, "excluded": 0}
+              for p in (1565, 1580, 1590, 1600, 1610)]
+    results.write("speed_curve", {"zones_us": {"transition": [1565, 1575], "linear": [1580, 1600]},
+                                  "runs": runs, "pulses": pulses,
+                                  "fit": {"slope": 0.042, "slope_U": 0.003, "p0_us": 1549.0, "p0_U": 3.0,
+                                          "dof": 7, "k": 2.4}}, tmp_path)
+
+
+def test_speed_curve_is_drawn_for_the_thesis_and_the_poster(tmp_path, capsys):
+    speed_results(tmp_path)
+    for extra in ([], ["--poster"]):
+        assert main(["speed_curve", "--results", str(tmp_path), "--out", str(tmp_path / "fig")] + extra) == 0
+    assert (tmp_path / "fig" / "speed_curve" / "speed_curve.pdf").exists()
+    assert (tmp_path / "fig" / "speed_curve" / "speed_traces.pdf").exists()
+    assert (tmp_path / "fig" / "speed_curve" / "speed_traces_poster.pdf").exists()
+    assert tables.main(["--results", str(tmp_path), "--out", str(tmp_path / "tab")]) == 0
+    assert r"\geq" in (tmp_path / "tab" / "speed_curve.tex").read_text()
