@@ -33,4 +33,8 @@ photos. They are kept on the laptop and in a second copy outside it.
 At the end of the project (task 8.1) the cleaned dataset, this index and a data
 dictionary are published in a public archive with a DOI, and linked from here.
 
+**Known gaps.** Five raw logs of 15 Dec are indexed but missing from this copy:
+`2026-12-15_steering_friction/log_0018.csv` and `2026-12-15_safety_bench/log_0026.csv` to `log_0029.csv`.
+The SD card holds the originals and they will be restored after 10 Jan.
+
 Data in this folder is released under [CC BY 4.0](LICENSE).

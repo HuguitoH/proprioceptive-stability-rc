@@ -31,7 +31,7 @@ scripts and replace these.
 - **Control loop.** The 100 Hz control period holds within 9,994 to 10,006 us with the SD logger, the Hall sensor and the battery ADC running ([D24](docs/decisions.md)). A stuck IMU bus no longer stalls control ([D25](docs/decisions.md)).
 - **Gyroscope noise.** Angle random walk 0.22 to 0.25 deg/√h and bias instability 4 to 5 deg/h over two static nights ([D22](docs/decisions.md), [figure](docs/figures/allan/allan_gyro.png)).
 - **Gyroscope scale.** Three full turns each way read within 0.5 % of 1080 deg.
-- **Encoder.** 0.0518 m per Hall pulse, within 1.5 % over four 10 m runs.
+- **Encoder.** 0.0519 ± 0.0010 m per Hall pulse (95 %) over four 10.10 m runs.
 - **PWM resolution.** The servo library rounded every pulse to 19.5 us steps, which grouped speed runs into three levels. The outputs now run at 14 bits ([D28](docs/decisions.md)).
 - **Speed curve.** The car starts moving from rest between 1560 and 1565 us, and speed grows almost linearly with the pulse above 1575 us. From 1580 us repeated runs agree within about 3 %.
 - **Steering.** Full lock is symmetric at about ±20 deg (bicycle-model mean) with the right limit at 1950 us ([D27](docs/decisions.md)). The linkage has about 9 deg of hysteresis around centre ([D23](docs/decisions.md)).

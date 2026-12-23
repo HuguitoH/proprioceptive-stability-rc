@@ -62,7 +62,7 @@ def test_fixed_pulse_run_is_found_and_taps_are_ignored(tmp_path):
 
 
 def test_constant_speed_run_is_steady_with_the_right_distance_and_speed(tmp_path):
-    # One pulse every 5 rows (50 ms): a shaft turn every 100 ms, so 2 pulses x 0.0518 m / 0.1 s.
+    # One pulse every 5 rows (50 ms): a shaft turn every 100 ms, so 2 pulses x METRES_PER_HALL_PULSE / 0.1 s.
     throttle = [1462] * 50 + [1580] * 300 + [1462] * 100
     log = read_car_log(make_log(tmp_path, throttle, pulse_every=5))
     speed = wheel_speed_mps(log)

@@ -1,0 +1,90 @@
+{
+  "turns": [
+    {
+      "start_s": 7.05,
+      "nominal_deg": -1080.0,
+      "measured_deg": -1080.7437140254458,
+      "residual_deg": -0.8730955848038775
+    },
+    {
+      "start_s": 37.13,
+      "nominal_deg": 900.0,
+      "measured_deg": 899.2351734956219,
+      "residual_deg": -0.6570085382463731
+    },
+    {
+      "start_s": 58.61,
+      "nominal_deg": 180.0,
+      "measured_deg": 178.68994238676848,
+      "residual_deg": -1.2884940200051744
+    },
+    {
+      "start_s": 63.450001,
+      "nominal_deg": -90.0,
+      "measured_deg": -90.42104203750047,
+      "residual_deg": -0.43182383411364356
+    },
+    {
+      "start_s": 66.070001,
+      "nominal_deg": 90.0,
+      "measured_deg": 89.93568173984727,
+      "residual_deg": -0.0535364635395581
+    },
+    {
+      "start_s": 69.12,
+      "nominal_deg": 90.0,
+      "measured_deg": 91.85120332116026,
+      "residual_deg": 1.861985117773429
+    },
+    {
+      "start_s": 72.39,
+      "nominal_deg": -90.0,
+      "measured_deg": -88.60069996316244,
+      "residual_deg": 1.3885182402243856
+    },
+    {
+      "start_s": 77.32,
+      "nominal_deg": -180.0,
+      "measured_deg": -183.32165532824408,
+      "residual_deg": -3.3432189214704238
+    },
+    {
+      "start_s": 81.92,
+      "nominal_deg": 180.0,
+      "measured_deg": 179.81003553689555,
+      "residual_deg": -0.16840086987809855
+    },
+    {
+      "start_s": 86.52,
+      "nominal_deg": 180.0,
+      "measured_deg": 179.1893277862596,
+      "residual_deg": -0.7891086205140425
+    },
+    {
+      "start_s": 91.130001,
+      "nominal_deg": -180.0,
+      "measured_deg": -176.50181305404575,
+      "residual_deg": 3.4766233527278985
+    }
+  ],
+  "scale": 0.9998802022598536,
+  "scale_error": -0.00011979774014636568,
+  "sigma_deg": 1.798709436778502,
+  "budget": {
+    "components": [
+      {
+        "name": "turns between marks",
+        "kind": "A",
+        "u": 0.0012208185136092905,
+        "dof": 10
+      }
+    ],
+    "u_c": 0.0012208185136092905,
+    "dof_eff": 10.0,
+    "k": 2.228138851986274,
+    "U": 0.002720153161396994
+  },
+  "datasheet_tolerance": 0.03,
+  "end_angle_deg": -1.3234300763359979,
+  "duration_s": 102.9
+}

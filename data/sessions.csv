@@ -112,5 +112,5 @@ log,date,session,task,test,pulse_us,pwm_bits,steer_us,setup,valid,notes
 2026-12-18_room_14bit/log_0071.csv,2026-12-18,room_14bit,3.5,speed run,1610,14,,room floor,partial,released at 7 m; still accelerating
 2026-12-18_room_14bit/log_0072.csv,2026-12-18,room_14bit,3.5,speed run,1610,14,,room floor,partial,released at 7 m; still accelerating
 2026-12-18_room_14bit/log_0073.csv,2026-12-18,room_14bit,3.5,speed run,1610,14,,room floor,partial,released at 8 m; still accelerating
-2026-12-18_room_14bit/log_0074.csv,2026-12-18,room_14bit,3.5,circle,1580,14,1950,room floor,yes,full right lock; 4 turns
-2026-12-18_room_14bit/log_0075.csv,2026-12-18,room_14bit,3.5,circle,1580,14,999,room floor,yes,full left lock; 3 turns
+2026-12-18_room_14bit/circles/log_0074.csv,2026-12-18,room_14bit,3.5,circle,1580,14,1950,room floor,yes,full right lock; 4 turns
+2026-12-18_room_14bit/circles/log_0075.csv,2026-12-18,room_14bit,3.5,circle,1580,14,999,room floor,yes,full left lock; 3 turns
