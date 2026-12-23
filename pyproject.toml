@@ -15,6 +15,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "ipykernel>=6.29",
     "pillow>=13.0.0",
     "pytest>=8.0",
 ]
@@ -35,3 +36,6 @@ allan-deviation = "analysis.allan_deviation:main"
 check-imu-log = "analysis.check_imu_log:main"
 check-log = "analysis.check_log:main"
 encoder-calibration = "analysis.encoder:main"
+gyro-scale = "analysis.gyro:main"
+figures = "analysis.figures:main"
+tables = "analysis.tables:main"
