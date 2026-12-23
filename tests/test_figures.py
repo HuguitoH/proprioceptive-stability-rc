@@ -42,11 +42,10 @@ def test_figures_are_saved_as_pdf_and_png(tmp_path, capsys):
         assert (tmp_path / "fig" / "gyro" / f"gyro_scale{suffix}").exists()
 
 
-def test_poster_figures_get_their_own_files(tmp_path, capsys):
+def test_topics_without_a_poster_version_are_not_drawn_for_the_poster(tmp_path, capsys):
     gyro_results(tmp_path)
-    assert main(["--poster", "--results", str(tmp_path), "--out", str(tmp_path / "fig")]) == 0
-    assert (tmp_path / "fig" / "gyro" / "gyro_scale_poster.pdf").exists()
-    assert not (tmp_path / "fig" / "gyro" / "gyro_scale.pdf").exists()
+    assert main(["--poster", "--results", str(tmp_path), "--out", str(tmp_path / "fig")]) == 1
+    assert not (tmp_path / "fig" / "gyro").exists()
 
 
 def test_tables_are_written_for_the_results_that_exist(tmp_path, capsys):

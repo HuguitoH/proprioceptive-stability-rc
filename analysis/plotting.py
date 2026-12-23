@@ -105,7 +105,7 @@ def save(fig, stem: Path, medium: str = "thesis") -> list[Path]:
     if medium != "thesis":
         stem = stem.with_name(f"{stem.name}_{medium}")
     paths = [stem.with_suffix(".pdf"), stem.with_suffix(".png")]
-    fig.savefig(paths[0])
+    fig.savefig(paths[0], metadata={"CreationDate": None})
     fig.savefig(paths[1], dpi=300)
     plt.close(fig)
     return paths
