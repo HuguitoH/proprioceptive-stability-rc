@@ -2,6 +2,8 @@
 
         uv run encoder-calibration data/raw/2026-12-16_room/encoder/log_000*.csv
 
+It writes results/encoder.json, which the figures and the thesis read.
+
 The car is pushed in a straight line from one tape mark to another, the same
 point of the car (its nose) on both marks. The model is
 
@@ -33,6 +35,7 @@ from pathlib import Path
 
 import numpy as np
 
+from analysis import results
 from analysis.car_log import read_car_log
 from analysis.uncertainty import Budget, Component, combine, one_sided, rectangular, type_a
 from analysis.vehicle import HALL_PULSES_PER_WHEEL_TURN
@@ -133,50 +136,42 @@ def format_report(cal: Calibration) -> str:
     return "\n".join(lines)
 
 
-def plot(cal: Calibration, check: Calibration | None, path: Path) -> None:
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    fig, ax = plt.subplots(figsize=(6, 3.6), layout="constrained")
-    per_run = [cal.distance_m * (1 + cal.path_correction) / r.pulses * 1000 for r in cal.runs]
-    x = np.arange(1, len(cal.runs) + 1)
-    m, U = cal.metres_per_pulse * 1000, cal.U * 1000
-    ax.axhspan(m - U, m + U, color="#4C72B0", alpha=0.15, lw=0, label=f"all runs, ±U (k = {cal.relative.k:.2f})")
-    ax.axhline(m, color="#4C72B0", lw=1.5)
-    for xi, yi, r in zip(x, per_run, cal.runs):
-        ax.plot(xi, yi, "o", ms=7, color="#4C72B0", mfc="white" if r.stopped else "#4C72B0")
+def to_dict(cal: Calibration, check: Calibration | None) -> dict:
+    out = {
+        "distance_m": cal.distance_m,
+        "assumptions": {"nose_on_mark_m": NOSE_ON_MARK_M, "max_heading_deg": MAX_HEADING_DEG},
+        "runs": [{"log": r.name, "pulses": r.pulses, "moving_s": r.moving_s, "pauses_s": list(r.pauses_s),
+                  "metres_per_pulse": cal.distance_m * (1 + cal.path_correction) / r.pulses}
+                 for r in cal.runs],
+        "path_correction": cal.path_correction,
+        "metres_per_pulse": cal.metres_per_pulse,
+        "U": cal.U,
+        "relative_budget": results.budget_dict(cal.relative),
+        "wheel_diameter_m": cal.wheel_diameter_m,
+        "check_without_stopped_runs": None,
+    }
     if check is not None:
-        ax.axhline(check.metres_per_pulse * 1000, color="#DD8452", lw=1.2, ls="--",
-                   label="without the run that stopped")
-    ax.set_xticks(x, [r.name.removesuffix(".csv") for r in cal.runs])
-    ax.set_ylabel("distance per Hall pulse (mm)")
-    ax.set_title(f"Encoder: {m:.2f} ± {U:.2f} mm per pulse (95 %)")
-    ax.legend(frameon=False, fontsize=8, loc="upper right")
-    ax.text(0.01, 0.02, "hollow: stopped and put straight during the run", transform=ax.transAxes, fontsize=7)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, dpi=200)
-    plt.close(fig)
+        out["check_without_stopped_runs"] = {"runs": len(check.runs), "metres_per_pulse": check.metres_per_pulse,
+                                             "U": check.U, "k": check.relative.k}
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="encoder-calibration", description=__doc__.split("\n")[0])
     parser.add_argument("logs", nargs="+", type=Path)
     parser.add_argument("--distance", type=float, default=DISTANCE_M, help="metres between the marks")
-    parser.add_argument("--figure", type=Path, default=Path("docs/figures/encoder/encoder_calibration.png"))
+    parser.add_argument("--results", type=Path, default=results.RESULTS_DIR)
     args = parser.parse_args(argv)
 
     runs = [read_push_run(p) for p in args.logs]
     cal = calibrate(runs, args.distance)
     print(format_report(cal))
     clean = [r for r in runs if not r.stopped]
-    check = None
-    if len(clean) < len(runs) and len(clean) >= 2:
-        check = calibrate(clean, args.distance)
+    check = calibrate(clean, args.distance) if 2 <= len(clean) < len(runs) else None
+    if check is not None:
         print(f"check without the runs that stopped ({len(clean)} runs): "
               f"{check.metres_per_pulse:.5f} ± {check.U:.5f} m per pulse (k {check.relative.k:.2f})")
-    plot(cal, check, args.figure)
-    print(f"figure: {args.figure}")
+    print(f"results: {results.write('encoder', to_dict(cal, check), args.results)}")
     return 0
 
 

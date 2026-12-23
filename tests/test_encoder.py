@@ -4,6 +4,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from analysis import results
+
 from analysis.encoder import (PushRun, calibrate, find_pauses, main, read_push_run,
                               tape_tolerance_m)
 
@@ -82,8 +84,9 @@ def test_main_prints_the_result_and_the_check(tmp_path, capsys):
     logs = [push_log(tmp_path, 195, name="log_0001.csv"),
             push_log(tmp_path, 193, name="log_0002.csv"),
             push_log(tmp_path, 198, pause_rows=150, pause_after=60, name="log_0003.csv")]
-    figure = tmp_path / "fig.png"
-    assert main([str(p) for p in logs] + ["--figure", str(figure)]) == 0
+    assert main([str(p) for p in logs] + ["--results", str(tmp_path)]) == 0
     out = capsys.readouterr().out
     assert "m per pulse (95 %)" in out and "stopped at" in out and "check without" in out
-    assert figure.exists()
+    saved = results.read("encoder", tmp_path)
+    assert [r["pulses"] for r in saved["runs"]] == [195, 193, 198]
+    assert saved["runs"][2]["pauses_s"] and saved["check_without_stopped_runs"]["runs"] == 2

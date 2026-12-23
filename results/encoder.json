@@ -1,0 +1,83 @@
+{
+  "distance_m": 10.1,
+  "assumptions": {
+    "nose_on_mark_m": 0.005,
+    "max_heading_deg": 5.0
+  },
+  "runs": [
+    {
+      "log": "log_0001.csv",
+      "pulses": 192,
+      "moving_s": 30.54,
+      "pauses_s": [],
+      "metres_per_pulse": 0.05270463635205159
+    },
+    {
+      "log": "log_0002.csv",
+      "pulses": 195,
+      "moving_s": 27.95,
+      "pauses_s": [],
+      "metres_per_pulse": 0.05189379579278926
+    },
+    {
+      "log": "log_0003.csv",
+      "pulses": 198,
+      "moving_s": 34.53,
+      "pauses_s": [
+        16.45,
+        17.4,
+        29.23
+      ],
+      "metres_per_pulse": 0.05110752615956518
+    },
+    {
+      "log": "log_0004.csv",
+      "pulses": 195,
+      "moving_s": 26.21,
+      "pauses_s": [],
+      "metres_per_pulse": 0.05189379579278926
+    }
+  ],
+  "path_correction": 0.0019099187716736798,
+  "metres_per_pulse": 0.05189379579278926,
+  "U": 0.001016435633910545,
+  "relative_budget": {
+    "components": [
+      {
+        "name": "pulse count repeatability",
+        "kind": "A",
+        "u": 0.006280742930213277,
+        "dof": 3
+      },
+      {
+        "name": "tape tolerance",
+        "kind": "B",
+        "u": 0.00013261907173464673,
+        "dof": "inf"
+      },
+      {
+        "name": "nose on the marks",
+        "kind": "B",
+        "u": 0.00040420622818204265,
+        "dof": "inf"
+      },
+      {
+        "name": "path not straight",
+        "kind": "B",
+        "u": 0.0011026921169561186,
+        "dof": "inf"
+      }
+    ],
+    "u_c": 0.006390980531445088,
+    "dof_eff": 3.216230457598424,
+    "k": 3.064763374300638,
+    "U": 0.01958684305864133
+  },
+  "wheel_diameter_m": 0.09910984939468576,
+  "check_without_stopped_runs": {
+    "runs": 3,
+    "metres_per_pulse": 0.05216128958553559,
+    "U": 0.0010827054101128623,
+    "k": 3.9249800238372545
+  }
+}
