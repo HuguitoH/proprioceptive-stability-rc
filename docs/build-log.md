@@ -33,12 +33,16 @@ mounting holes and checked against the wheels and the suspension.
 
 **Decisions.** D1, D4, D10, D11.
 
-| | |
-|---|---|
-| ![Outline of the car base traced on paper](build/2.2-deck-mockup/paper-template-car-base.jpg) | ![Components laid out on the uncut foam board](build/2.2-deck-mockup/layout-from-components.jpg) |
-| Outline of the car base, traced to size the deck | Components laid out on the foam board before cutting |
-| ![Deck cut and fitted on the body posts](build/2.2-deck-mockup/deck-fitted.jpg) | ![Final component layout on the cut deck](build/2.2-deck-mockup/final-distribution.jpg) |
-| Deck cut and fitted on the body posts | Final layout on the cut deck |
+<table>
+  <tr>
+    <td align="center"><img src="build/2.2-deck-mockup/paper-template-car-base.jpg" alt="Outline of the car base traced on paper" height="280"><br>Outline of the car base, traced to size the deck</td>
+    <td align="center"><img src="build/2.2-deck-mockup/layout-from-components.jpg" alt="Components laid out on the uncut foam board" height="280"><br>Components laid out on the foam board before cutting</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="build/2.2-deck-mockup/deck-fitted.jpg" alt="Deck cut and fitted on the body posts" height="280"><br>Deck cut and fitted on the body posts</td>
+    <td align="center"><img src="build/2.2-deck-mockup/final-distribution.jpg" alt="Final component layout on the cut deck" height="280"><br>Final layout on the cut deck</td>
+  </tr>
+</table>
 
 ## 2.3 Power distribution and perfboard
 
@@ -56,7 +60,11 @@ against a multimeter.
 **Drawings.** [Perfboard from above](plans/perfboard-from-above.svg) and
 [from below](plans/perfboard-from-below.svg).
 
-![Power path on the deck: battery, fuse, switch and buck regulator](build/2.3-power-perfboard/power-path.jpg)
+<table>
+  <tr>
+    <td align="center"><img src="build/2.3-power-perfboard/power-path.jpg" alt="Power path on the deck: battery, fuse, switch and buck regulator" height="280"><br>Power path: battery, fuse, switch and buck</td>
+  </tr>
+</table>
 
 ## 2.4 Deck fabrication and wiring
 
@@ -68,12 +76,15 @@ following the function it carries (D20).
 
 **Decisions.** D13, D14, D16, D20.
 
-| | |
-|---|---|
-| ![Wired deck seen from above](build/2.4-deck-wiring/deck-wired-top.jpg) | ![ESP32-S3 on the perfboard](build/2.4-deck-wiring/esp32-on-perfboard.jpg) |
-| Wired deck from above | ESP32-S3 on the perfboard, buck reading 5.0 V |
-
-![Under the deck: motor, ESC, IMU and steering servo](build/2.4-deck-wiring/under-deck-side.jpg)
+<table>
+  <tr>
+    <td align="center"><img src="build/2.4-deck-wiring/deck-wired-top.jpg" alt="Wired deck seen from above" height="280"><br>Wired deck from above</td>
+    <td align="center"><img src="build/2.4-deck-wiring/esp32-on-perfboard.jpg" alt="ESP32-S3 on the perfboard" height="280"><br>ESP32-S3 on the perfboard, buck reading 5.0 V</td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="build/2.4-deck-wiring/under-deck-side.jpg" alt="Under the deck: motor, ESC, IMU and steering servo" height="280"><br>Under the deck: motor, ESC, IMU and steering servo</td>
+  </tr>
+</table>
 
 ## 2.5 Firmware core
 
