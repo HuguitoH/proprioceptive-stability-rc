@@ -92,7 +92,18 @@ def speed_curve(r: dict) -> dict[str, str]:
         r"    \bottomrule", r"  \end{tabular}", r"\end{table}", ""])}
 
 
-TOPICS = {"encoder": encoder, "gyro": gyro, "speed_curve": speed_curve}
+def vibration(r: dict) -> dict[str, str]:
+    rows = [f"    {s['pulse_us']} & {s['wheel_hz']:.1f} & {s['shaft_hz']:.1f} & ${s['rest_dps']:.3f} \\pm {s['rest_U']:.3f}$ & "
+            f"${s['on_dps']:.2f} \\pm {s['on_U']:.2f}$ & {100 * s['share_above_split_on']:.0f} \\\\" for s in r["stand"]]
+    return {"vibration": "\n".join([
+        r"\begin{table}[htbp]", r"  \centering",
+        r"  \caption{Yaw-rate noise on the stand, wheels in the air, with the motor off and on (95~\%).}",
+        r"  \label{tab:vibration}", r"  \begin{tabular}{rrrrrr}", r"    \toprule",
+        f"    Pulse / µs & Wheel / Hz & Shaft / Hz & Off / °/s & On / °/s & Above {r['split_hz']:.0f}~Hz / \\% \\\\",
+        r"    \midrule", *rows, r"    \bottomrule", r"  \end{tabular}", r"\end{table}", ""])}
+
+
+TOPICS = {"encoder": encoder, "gyro": gyro, "speed_curve": speed_curve, "vibration": vibration}
 
 
 def main(argv: list[str] | None = None) -> int:
