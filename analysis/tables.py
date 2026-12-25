@@ -99,11 +99,42 @@ def vibration(r: dict) -> dict[str, str]:
         r"\begin{table}[htbp]", r"  \centering",
         r"  \caption{Yaw-rate noise on the stand, wheels in the air, with the motor off and on (95~\%).}",
         r"  \label{tab:vibration}", r"  \begin{tabular}{rrrrrr}", r"    \toprule",
-        f"    Pulse / µs & Wheel / Hz & Shaft / Hz & Off / °/s & On / °/s & Above {r['split_hz']:.0f}~Hz / \\% \\\\",
+        f"    Pulse / µs & Wheel / Hz & Shaft / Hz & Off / $^\\circ$/s & On / $^\\circ$/s & Above {r['split_hz']:.0f}~Hz / \\% \\\\",
         r"    \midrule", *rows, r"    \bottomrule", r"  \end{tabular}", r"\end{table}", ""])}
 
 
-TOPICS = {"encoder": encoder, "gyro": gyro, "speed_curve": speed_curve, "vibration": vibration}
+def steering(r: dict) -> dict[str, str]:
+    wheels = r["wheels"]
+    rows = [f"    {w.capitalize()} & ${1000 * m['gain_deg_per_us']:.1f}$ & {m['centre_hysteresis_deg']:.1f} & "
+            f"{m['max_hysteresis_deg']:.1f} \\\\" for w, m in wheels.items()]
+    locks = [f"    {x['side'].capitalize()} lock, {x['pulse_us']} µs & {x['delta_deg']:.1f} & "
+             f"${x['radius_m']:.3f} \\pm {x['radius_U']:.3f}$ \\\\" for x in r["locks"]]
+    history = [f"    {h['wheel'].capitalize()} & {h['state']} & {h['hysteresis_deg']:.1f} \\\\" for h in r["history"]]
+    trim = r.get("driving_trim_us")
+    note = (f" The car drove straight with {trim['median_us']:.0f}~µs in {trim['runs']} room runs." if trim else "")
+    return {
+        "steering_map": "\n".join([
+            r"\begin{table}[htbp]", r"  \centering",
+            r"  \caption{Steering map from the 14-bit sweep: gain between " + f"{r['linear_us'][0]} and {r['linear_us'][1]}"
+            r"~µs, hysteresis, and the turning radius the bicycle model predicts at each lock (95~\%).}",
+            r"  \label{tab:steering-map}", r"  \begin{tabular}{lrrr}", r"    \toprule",
+            r"    Wheel & Gain / $^\circ$ per 1000~µs & Hysteresis at 1509~µs / $^\circ$ & Largest / $^\circ$ \\", r"    \midrule", *rows,
+            r"    \midrule", r"    & Bicycle angle / $^\circ$ & $R$ / m & \\", r"    \midrule",
+            *[x.replace(" \\\\", " & \\\\") for x in locks], r"    \bottomrule", r"  \end{tabular}", "",
+            r"  \smallskip",
+            f"  \\footnotesize Straight ahead predicted at {r['straight_ahead_us']:.0f}~µs.{note} One photo repeats "
+            f"within {r['photo_repeatability_deg']:.2f}$^\\circ$ (standard deviation).",
+            r"\end{table}", ""]),
+        "steering_history": "\n".join([
+            r"\begin{table}[htbp]", r"  \centering",
+            r"  \caption{Hysteresis at the centre on 12 Dec, as the steering was repaired (D23).}",
+            r"  \label{tab:steering-history}", r"  \begin{tabular}{llr}", r"    \toprule",
+            r"    Wheel & State & Hysteresis / $^\circ$ \\", r"    \midrule", *history, r"    \bottomrule",
+            r"  \end{tabular}", r"\end{table}", ""]),
+    }
+
+
+TOPICS = {"encoder": encoder, "gyro": gyro, "speed_curve": speed_curve, "steering": steering, "vibration": vibration}
 
 
 def main(argv: list[str] | None = None) -> int:

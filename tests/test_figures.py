@@ -111,3 +111,24 @@ def test_vibration_figures_and_table(tmp_path, capsys):
     assert (tmp_path / "fig" / "vibration" / "vibration_filter.pdf").exists()
     assert tables.main(["--results", str(tmp_path), "--out", str(tmp_path / "tab")]) == 0
     assert "1600 & 10.0" in (tmp_path / "tab" / "vibration.tex").read_text()
+
+
+def test_steering_figures_and_tables(tmp_path, capsys):
+    pulses = [999, 1100, 1509, 1800, 1950]
+    wheel = {"pulses": pulses, "rising": [20, 17, 0, -15, -22], "falling": [18, 12, -8, -20, -22],
+             "centre": [19, 14.5, -4, -17.5, -22], "hysteresis": [2, 5, 8, 5, 0], "gain_deg_per_us": -0.047,
+             "zero_us": 1430.0, "centre_hysteresis_deg": 8.0, "max_hysteresis_deg": 8.0}
+    results.write("steering", {"linear_us": [1100, 1800], "straight_ahead_us": 1436.0,
+                               "driving_trim_us": {"median_us": 1441.0, "runs": 28},
+                               "photo_repeatability_deg": 0.42, "photo_repeatability_dof": 8,
+                               "wheels": {"right": wheel, "left": wheel}, "wheelbase_m": 0.3,
+                               "locks": [{"side": "left", "pulse_us": 999, "delta_deg": 19.0, "radius_m": 0.87,
+                                          "radius_U": 0.03, "k": 2.1}],
+                               "history": [{"wheel": "right", "state": "new servo", "hysteresis_deg": 8.1,
+                                            "photos": 4}]}, tmp_path)
+    for extra in ([], ["--poster"]):
+        assert main(["steering", "--results", str(tmp_path), "--out", str(tmp_path / "fig")] + extra) == 0
+    for name in ("steering_map.pdf", "steering_hysteresis.pdf", "steering_map_poster.pdf"):
+        assert (tmp_path / "fig" / "steering" / name).exists()
+    assert tables.main(["--results", str(tmp_path), "--out", str(tmp_path / "tab")]) == 0
+    assert "1441" in (tmp_path / "tab" / "steering_map.tex").read_text()
