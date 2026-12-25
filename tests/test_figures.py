@@ -94,3 +94,20 @@ def test_speed_curve_is_drawn_for_the_thesis_and_the_poster(tmp_path, capsys):
     assert (tmp_path / "fig" / "speed_curve" / "speed_traces_poster.pdf").exists()
     assert tables.main(["--results", str(tmp_path), "--out", str(tmp_path / "tab")]) == 0
     assert r"\geq" in (tmp_path / "tab" / "speed_curve.tex").read_text()
+
+
+def test_vibration_figures_and_table(tmp_path, capsys):
+    f = list(range(0, 51))
+    stand = [{"pulse_us": p, "wheel_hz": 10.0, "shaft_hz": 30.0, "rest_dps": 0.04, "rest_U": 0.01, "on_dps": 0.5,
+              "on_U": 0.03, "share_above_split_on": 0.8, "psd_rest": [f, [1e-4] * 51], "psd_on": [f, [1e-2] * 51]}
+             for p in (1580, 1600)]
+    room = [{"log": "x", "pulse_us": 1600, "dps": 3.0, "share_above_split": 0.1, "psd": [f, [1e-1] * 51]}]
+    filters = [{"kind": k, "cutoff_hz": c, "delay_ms": 100 / c, "noise_dps": 0.1 + c / 50}
+               for k in ("first order", "butterworth 2") for c in (5, 10, 20)]
+    results.write("vibration", {"fs_hz": 100.0, "split_hz": 10.0, "delay_at_hz": 2.0, "stand": stand, "room": room,
+                                "filters": filters}, tmp_path)
+    assert main(["vibration", "--results", str(tmp_path), "--out", str(tmp_path / "fig")]) == 0
+    assert (tmp_path / "fig" / "vibration" / "vibration_spectra.pdf").exists()
+    assert (tmp_path / "fig" / "vibration" / "vibration_filter.pdf").exists()
+    assert tables.main(["--results", str(tmp_path), "--out", str(tmp_path / "tab")]) == 0
+    assert "1600 & 10.0" in (tmp_path / "tab" / "vibration.tex").read_text()
