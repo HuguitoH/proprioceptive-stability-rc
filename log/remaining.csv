@@ -23,3 +23,4 @@ date,task_id,remaining_hours,note
 2026-12-20,3.4,2,Sweep at 14 bit measured (60 photos and angles). Analysis script and figure and the steering-map pull request left.
 2026-12-20,3.5,3,Speed runs and circles at 14 bit collected (18 Dec). Analysis scripts and figures left.
 2026-12-20,7.3,6,Log reader and checker with tests done (#84). Metrics and statistical tests left.
+2026-12-28,7.3,4,Log reader and GUM and figures and tables done. Metrics and statistical tests of WP7 left.
