@@ -77,3 +77,12 @@ date,task_id,hours,note
 2026-12-20,7.3,1.25,Log reader from the header and log checker with tests (#84).
 2026-12-20,1.2,0.5,Build photos cropped and linked in the build log.
 2026-12-20,1.2,1.5,December replan with the controller after the poster and the steering and speed tasks and D30 to D32.
+2026-12-23,3.1,1.0,Encoder calibration and gyroscope scale error with GUM budgets and EDA notebooks (#90).
+2026-12-23,7.3,0.75,Figure style in two media and results files and LaTeX tables kept apart from the calculation (#90).
+2026-12-23,3.5,0.75,Steady speed against the throttle pulse with zones and lower bounds and a linear fit (#91).
+2026-12-23,1.2,0.25,Raw data backup verified on the external disk and in the cloud and index paths of the circle logs fixed.
+2026-12-23,3.3,0.25,First look at the vibration spectra and the filter trade-off.
+2026-12-25,3.3,0.25,Vibration analysis committed and pull request.
+2026-12-25,3.4,2.0,Steering map with hysteresis and straight-ahead check against the driving trim and predicted radius at each lock.
+2026-12-25,3.5,0.75,Turning radius from the circles against the bicycle model interval and the circle paths for the poster.
+2026-12-28,3.5,0.25,Turning radius pull request.

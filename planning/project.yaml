@@ -91,7 +91,7 @@ tasks:
      evidence: "Interventions and envelope violations counted under pre-programmed erroneous driver inputs"}
 
   - {id: "7.1", name: "Friction pull tests on the three surfaces", short: Pull tests, est: [2, 3, 6], weeks: 1, after: [M1]}
-  - {id: "7.2", name: "Experimental protocol with scaled timing and run order", short: Protocol, est: [4, 6, 9], weeks: 1, after: ["4.2", "1.3", "5.1"]}
+  - {id: "7.2", name: "Experimental protocol with scaled timing and run order", short: Protocol, est: [6, 8, 12], weeks: 1, after: ["4.2", "1.3", "5.1"]}
   - {id: "7.3", name: "Analysis pipeline for the metrics and statistical tests", short: Analysis code, est: [5, 8, 12], weeks: 2}
   - {id: "7.4", name: "Session A on the laminated board (Sine with Dwell, lane change)", short: Session A, est: [6, 8, 13], weeks: 1, after: [M4, "7.1", "7.2"]}
   - {id: "7.5", name: "Session B on floor tiles (Sine with Dwell, lane change)", short: Session B, est: [6, 8, 13], weeks: 1, after: ["7.4"]}
