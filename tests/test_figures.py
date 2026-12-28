@@ -132,3 +132,21 @@ def test_steering_figures_and_tables(tmp_path, capsys):
         assert (tmp_path / "fig" / "steering" / name).exists()
     assert tables.main(["--results", str(tmp_path), "--out", str(tmp_path / "tab")]) == 0
     assert "1441" in (tmp_path / "tab" / "steering_map.tex").read_text()
+
+
+def test_turning_radius_figure_and_table(tmp_path, capsys):
+    pred = {"delta_deg": 19.7, "rear_m": 0.838, "rear_U": 0.026, "front_m": 0.890, "front_U": 0.03}
+    circles = [{"log": "a", "date": "2026-12-18", "side": "right", "pwm_bits": 14, "speed_mps": 0.58,
+                "steady_s": 23.0, "radius_m": 0.861, "radius_U": 0.011, "weak": False, "prediction": pred,
+                "l_ef_m": 0.308, "l_ef_U": 0.010, "path": {"x_m": [0.86, 0.0, -0.86, 0.0], "y_m": [0.0, 0.86, 0.0, -0.86]}},
+               {"log": "b", "date": "2026-12-16", "side": "right", "pwm_bits": 10, "speed_mps": 0.52,
+                "steady_s": 1.9, "radius_m": 0.909, "radius_U": None, "weak": True, "prediction": None,
+                "l_ef_m": None, "l_ef_U": None}]
+    results.write("turning_radius", {"wheelbase_m": 0.3, "min_steady_s": 3.0, "circles": circles}, tmp_path)
+    for extra in ([], ["--poster"]):
+        assert main(["turning_radius", "--results", str(tmp_path), "--out", str(tmp_path / "fig")] + extra) == 0
+    assert (tmp_path / "fig" / "turning_radius" / "turning_radius.pdf").exists()
+    assert (tmp_path / "fig" / "turning_radius" / "turning_radius_poster.pdf").exists()
+    assert tables.main(["--results", str(tmp_path), "--out", str(tmp_path / "tab")]) == 0
+    text = (tmp_path / "tab" / "turning_radius.tex").read_text()
+    assert "0.838 to 0.890" in text and "textsuperscript{a}" in text

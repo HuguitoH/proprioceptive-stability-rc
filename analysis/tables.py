@@ -134,7 +134,33 @@ def steering(r: dict) -> dict[str, str]:
     }
 
 
-TOPICS = {"encoder": encoder, "gyro": gyro, "speed_curve": speed_curve, "steering": steering, "vibration": vibration}
+def turning_radius(r: dict) -> dict[str, str]:
+    rows = []
+    for c in sorted(r["circles"], key=lambda c: (c["date"], c["side"])):
+        day = f"{int(c['date'][-2:])} Dec"
+        meas = (f"${c['radius_m']:.3f}$\\textsuperscript{{a}}" if c["weak"]
+                else f"${c['radius_m']:.3f} \\pm {c['radius_U']:.3f}$")
+        p = c["prediction"]
+        pred = f"{p['rear_m']:.3f} to {p['front_m']:.3f}" if p else "--"
+        l_ef = f"${c['l_ef_m']:.3f} \\pm {c['l_ef_U']:.3f}$" if c.get("l_ef_U") else "--"
+        rows.append(f"    {day} & {c['side']} & {c['pwm_bits']} & {c['speed_mps']:.2f} & {meas} & {pred} & {l_ef} \\\\")
+    return {"turning_radius": "\n".join([
+        r"\begin{table}[htbp]", r"  \centering",
+        r"  \caption{Turning radius at full lock from $R = v/\omega$, against the interval the bicycle model predicts "
+        r"from the rear to the front axle, and the effective wheelbase $L_\mathrm{ef} = R \tan\delta$ (95~\%).}",
+        r"  \label{tab:turning-radius}", r"  \begin{tabular}{llrrrrr}", r"    \toprule",
+        r"    Day & Lock & PWM / bit & $v$ / m/s & $R$ / m & Predicted / m & $L_\mathrm{ef}$ / m \\",
+        r"    \midrule", *rows, r"    \bottomrule", r"  \end{tabular}", "", r"  \smallskip",
+        f"  \\footnotesize \\textsuperscript{{a}}Less than {r['min_steady_s']:.0f}~s of steady turning, not used. "
+        f"Wheelbase $L = {r['wheelbase_m']:.2f}$~m. The 10-bit circles are a check: their pulse is quantised (D28).",
+        *([f"  Right minus left at 14 bits: $L_\\mathrm{{ef}}$ differs by ${1000 * d['difference_m']:.0f} \\pm "
+           f"{1000 * d['U']:.0f}$~mm, {'significant' if d['significant'] else 'not significant'}."]
+          if (d := r.get("right_minus_left")) else []),
+        r"\end{table}", ""])}
+
+
+TOPICS = {"encoder": encoder, "gyro": gyro, "speed_curve": speed_curve, "steering": steering,
+          "turning_radius": turning_radius, "vibration": vibration}
 
 
 def main(argv: list[str] | None = None) -> int:

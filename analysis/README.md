@@ -46,6 +46,7 @@ figures (`--poster`) use the style of the poster mockup and read the same result
 | `uv run speed-curve` | 3.5 | Steady speed against the throttle pulse from the room runs, with zones, lower bounds and a linear fit |
 | `uv run vibration` | 3.3 | Yaw-rate noise on the stand and the floor, and the noise left by low-pass filters against their delay |
 | `uv run steering-map` | 3.4 | Wheel angle against the servo pulse for both wheels, hysteresis, straight ahead and the turning radius predicted at each lock |
+| `uv run turning-radius` | 3.5 | Turning radius at full lock from the circles, against the rear-to-front interval the steering map predicts |
 | `uv run figures [topic ...] [--poster]` | all | Draws every figure whose results exist, as PDF and PNG, for the thesis or the A1 poster |
 | `uv run tables` | all | Writes the LaTeX tables in `docs/tables/` |
 | `uv run check-log <logs>` | all | Integrity of each car log and a summary of every fixed-pulse run |
@@ -57,7 +58,6 @@ Figures go to `docs/figures/<topic>/` (PDF for LaTeX, PNG for GitHub) and tables
 
 ## Planned
 
-- Turning radius from the circles (3.5), against the radius the steering map predicts.
 - The metrics of the study (work package 7): RMSE and peak of the yaw-rate
   error, the FMVSS 126 yaw-rate ratio, the maximum speed in the double lane
   change, and the Mann–Whitney U test with Cliff's delta.
