@@ -65,10 +65,10 @@ def _poster(r: dict, out: Path) -> list[Path]:
         x = 1490 if wheel == "right" else 1530
         ax.annotate("", (x, w["falling"][i]), (x, w["rising"][i]),
                     arrowprops={"arrowstyle": "<|-|>", "color": c, "lw": 2.5, "mutation_scale": 18})
-        ax.text(x + (-14 if wheel == "right" else 14), (w["rising"][i] + w["falling"][i]) / 2,
-                f"{w['hysteresis'][i]:.1f}°", color=c, fontsize=19, fontweight="bold", va="center",
-                ha="right" if wheel == "right" else "left",
-                bbox={"facecolor": "white", "edgecolor": "none", "pad": 2})
+        # labels sit in the empty space outside both loops, so they cover no line
+        label_at = (1445, -10.5, "right") if wheel == "right" else (1560, 6, "left")
+        ax.text(label_at[0], label_at[1], f"{w['hysteresis'][i]:.1f}°", color=c, fontsize=19, fontweight="bold",
+                va="center", ha=label_at[2])
     ax.text(1000, -20, "solid: turning from left lock\ndashed: from right lock", fontsize=15, color="#2D3748")
     ax.text(1960, 15, "left wheel", color=ORANGE, ha="right", fontsize=16)
     ax.text(1960, 11.5, "right wheel", color=NAVY, ha="right", fontsize=16)

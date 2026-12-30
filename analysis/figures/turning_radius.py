@@ -73,4 +73,10 @@ def _poster(r: dict, out: Path) -> list[Path]:
         ax.set_aspect("equal")
         ax.set_xlabel("x (m)")
     axs[0][0].set_ylabel("y (m)")
+    # one legend for both panels: a reader new to the figure needs to know which is measured and which predicted
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    handles = [Line2D([], [], color=POSTER_TEXT, lw=2.4, label="measured path"),
+               Patch(facecolor=POSTER_TEXT, alpha=0.18, edgecolor=POSTER_TEXT, ls=":", label="predicted by the model")]
+    fig.legend(handles=handles, loc="outside lower center", ncol=2, fontsize=20, frameon=False)
     return save(fig, out / "turning_radius", "poster")
