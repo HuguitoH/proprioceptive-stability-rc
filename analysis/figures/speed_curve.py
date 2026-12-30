@@ -77,7 +77,7 @@ def _thesis(r: dict, out: Path) -> list[Path]:
 
 def _poster(r: dict, out: Path) -> list[Path]:
     """Every run as speed against time, coloured by its pulse (viridis), labelled at the end of its lines."""
-    from matplotlib import colormaps
+    from matplotlib import colormaps, patheffects
 
     fig, ax = figure("full", "poster")
     pulses = [p["pulse_us"] for p in r["pulses"]]
@@ -92,9 +92,12 @@ def _poster(r: dict, out: Path) -> list[Path]:
         end_v = float(np.median([np.interp(end_t, x["trace_s"], x["trace_mps"]) if x["trace_s"][-1] >= end_t
                                  else x["trace_mps"][-1] for x in traces]))
         label = f"{p} µs" if p == pulses[-1] else f"{p}"
-        ax.text(end_t + 0.15, end_v, label, color=colour[p], va="center", fontsize=17, clip_on=False)
+        # a white halo keeps a label readable where it crosses a longer trace
+        ax.text(end_t + 0.15, end_v, label, color=colour[p], va="center", fontsize=17, clip_on=False,
+                path_effects=[patheffects.withStroke(linewidth=5, foreground="white")])
     ax.set_xlim(0, xmax)
     ax.set_ylim(0, 2.6)
     ax.set_xlabel("time after the throttle step (s)")
     ax.set_ylabel("speed (m/s)")
     return save(fig, out / "speed_traces", "poster")
+
